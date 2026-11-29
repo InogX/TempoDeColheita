@@ -1,26 +1,26 @@
 // ARQUIVO DE DADOS - editado pelo editor.html (ou à mão, se preferir)
 const CARDS = {
  "objetivo": [
-  {"id":"Objetivo 1","nome":"Objetivo 1","sprite":"","t":"lvl3n","v":4},
-  {"id":"Objetivo 2","nome":"Objetivo 2","sprite":"","t":"lvl3crops","v":3},
-  {"id":"Objetivo 3","nome":"Objetivo 3","sprite":"","t":"lvlsum","v":16},
-  {"id":"Objetivo 4","nome":"Objetivo 4","sprite":"","t":"prodEach","v":150},
-  {"id":"Objetivo 5","nome":"Objetivo 5","sprite":"","t":"stockN","v":250,"n":3},
-  {"id":"Objetivo 6","nome":"Objetivo 6","sprite":"","t":"coins","v":6000},
+  {"id":"Objetivo 1","nome":"Objetivo 1","sprite":"","t":"lvl3n","v":1},
+  {"id":"Objetivo 2","nome":"Objetivo 2","sprite":"","t":"lvl3crops","v":2},
+  {"id":"Objetivo 3","nome":"Objetivo 3","sprite":"","t":"lvlsum","v":44},
+  {"id":"Objetivo 4","nome":"Objetivo 4","sprite":"","t":"prodEach","v":750},
+  {"id":"Objetivo 5","nome":"Objetivo 5","sprite":"","t":"stockN","v":350,"n":3},
+  {"id":"Objetivo 6","nome":"Objetivo 6","sprite":"","t":"coins","v":4000},
   {"id":"Objetivo 7","nome":"Objetivo 7","sprite":"","t":"clean","v":4000},
-  {"id":"Objetivo 8","nome":"Objetivo 8","sprite":"","t":"noLoan","v":3000,"elim":1},
-  {"id":"Objetivo 9","nome":"Objetivo 9","sprite":"","t":"chrome","v":3},
-  {"id":"Objetivo 10","nome":"Objetivo 10","sprite":"","t":"slots","v":14},
-  {"id":"Objetivo 11","nome":"Objetivo 11","sprite":"","t":"mSales","v":10,"esc":1},
-  {"id":"Objetivo 12","nome":"Objetivo 12","sprite":"","t":"mBuys","v":8,"esc":1},
-  {"id":"Objetivo 13","nome":"Objetivo 13","sprite":"","t":"mProfit","v":2000,"esc":1},
-  {"id":"Objetivo 14","nome":"Objetivo 14","sprite":"","t":"mAll","v":3},
-  {"id":"Objetivo 15","nome":"Objetivo 15","sprite":"","t":"mSellTo","v":4},
-  {"id":"Objetivo 16","nome":"Objetivo 16","sprite":"","t":"mUnits","v":600,"esc":1},
-  {"id":"Objetivo 17","nome":"Objetivo 17","sprite":"","t":"azar","v":5,"v2":1500,"floor":100,"elim":1},
-  {"id":"Objetivo 18","nome":"Objetivo 18","sprite":"","t":"noites","n":3,"v":2000},
-  {"id":"Objetivo 19","nome":"Objetivo 19","sprite":"","t":"floorUntil","r":25,"floor":50,"v":2500,"elim":1},
-  {"id":"Objetivo 20","nome":"Objetivo 20","sprite":"","t":"allLvl","r":30,"n":4,"v":1000}
+  {"id":"Objetivo 8","nome":"Objetivo 8","sprite":"","t":"noLoan","v":4000,"elim":1},
+  {"id":"Objetivo 9","nome":"Objetivo 9","sprite":"","t":"chrome","v":10},
+  {"id":"Objetivo 10","nome":"Objetivo 10","sprite":"","t":"slots","v":44},
+  {"id":"Objetivo 11","nome":"Objetivo 11","sprite":"","t":"mSales","v":24,"esc":1},
+  {"id":"Objetivo 12","nome":"Objetivo 12","sprite":"","t":"mBuys","v":8,"esc":1,"minJ":99},
+  {"id":"Objetivo 13","nome":"Objetivo 13","sprite":"","t":"mProfit","v":600,"esc":1,"minJ":99},
+  {"id":"Objetivo 14","nome":"Objetivo 14","sprite":"","t":"mAll","v":3,"minJ":6},
+  {"id":"Objetivo 15","nome":"Objetivo 15","sprite":"","t":"mSellTo","v":4,"minJ":6},
+  {"id":"Objetivo 16","nome":"Objetivo 16","sprite":"","t":"mUnits","v":1000,"esc":1},
+  {"id":"Objetivo 17","nome":"Objetivo 17","sprite":"","t":"azar","v":5,"v2":3500,"floor":100,"elim":1},
+  {"id":"Objetivo 18","nome":"Objetivo 18","sprite":"","t":"noites","n":2,"v":4000},
+  {"id":"Objetivo 19","nome":"Objetivo 19","sprite":"","t":"floorUntil","r":20,"floor":50,"v":2000,"elim":1},
+  {"id":"Objetivo 20","nome":"Objetivo 20","sprite":"","t":"allLvl","v":10}
  ],
  "campo": [
   {"id":"Campo 1","nome":"Campo 1","slots":1,"types":["soja","milho"]},
@@ -154,7 +154,7 @@ const ASSETS = {
   "cofrePorJogador": 1000,
   "emprestimo": 100,
   "juros": 5,
-  "limiteDivida": 500,
+  "limiteDivida": 1000,
   "precoRecursoGoverno": {
    "soja": 1,
    "milho": 1,
@@ -165,11 +165,39 @@ const ASSETS = {
   "eventoIndividualCada": 5,
   "noturnoPct": 50,
   "maxCamposPorJogador": 0,
-  "maxCompraCamposPorTurno": 2,
-  "camposMin": 2,
-  "camposMax": 2,
+  "maxCompraCamposPorTurno": 3,
+  "camposMin": 3,
+  "camposMax": 3,
   "camposRefresh": "turno",
-  "devAtivo": 1
+  "devAtivo": 1,
+  "camposTrava": 1
  },
- "deckVersion": 5
+ "deckVersion": 5,
+ "mesa": {
+  "fundo": "img/Mesa_de_Jogo_Verde_com_Ornamentos_Dourados.png",
+  "corFundo": "#2f5a3b",
+  "versoMao": "",
+  "baralhos": {
+   "plantacao": {
+    "nome": "Recursos",
+    "verso": "img/Tempo_de_Colheita__Recursos.png",
+    "cor": "#e0262f"
+   },
+   "campo": {
+    "nome": "Terrenos (campos)",
+    "verso": "img/Tempo_de_Colheita__Terreno.png",
+    "cor": "#6a4c93"
+   },
+   "geral": {
+    "nome": "Eventos gerais",
+    "verso": "img/Carta_Vintage_de_Eventos_Gerais.png",
+    "cor": "#1da1e6"
+   },
+   "individual": {
+    "nome": "Eventos individuais",
+    "verso": "img/Tempo_de_Colheita__Eventos_Individuais.png",
+    "cor": "#4752cf"
+   }
+  }
+ }
 };

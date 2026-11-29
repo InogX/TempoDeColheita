@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de testes — Tempo de Colheita</title>
+<style>
+:root{--bg:#eef0e8;--card:#fbfbf7;--ink:#1c2a20;--mut:#5d6b60;--ln:#cfd5c6;--ok:#2d7a4b;--bad:#b23a2a;--pend:#b7791f;--acc:#2d5a3d;--accfg:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#141a15;--card:#1c241e;--ink:#e6ece3;--mut:#93a197;--ln:#2f3b32;--ok:#58c07f;--bad:#ef7a68;--pend:#e0a94a;--acc:#6fbf8a;--accfg:#10261a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 80px}h1{font:600 22px/1.2 Georgia,serif;margin:0 0 4px}p.sub{color:var(--mut);margin:0 0 20px}
+.modos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.modo{border:2px solid var(--ln);background:var(--card);border-radius:10px;padding:14px;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.modo b{display:block;font-size:16px}.modo span{color:var(--mut);font-size:13px}.modo[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+section{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:16px;margin-bottom:14px}
+label.f{display:block;font-weight:600;margin:0 0 4px}.lin{display:flex;gap:8px;margin-bottom:12px}
+input[type=text],input[type=number]{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--ink);font:13px ui-monospace,monospace}
+button{font:inherit;cursor:pointer}.b{padding:8px 14px;border-radius:6px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
+.b.p{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}.b:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.h{color:var(--mut);font-size:13px;margin:-6px 0 12px}.hide{display:none!important}
+.t{border-top:1px solid var(--ln);padding:10px 0}.t:first-child{border-top:0}.t .tt{display:flex;gap:8px;align-items:baseline}.t b{font-family:ui-monospace,monospace;font-size:13.5px}
+.t .d{color:var(--mut);font-size:13px;margin:2px 0 0 26px}.t .r{margin:4px 0 0 26px;font-size:13.5px}.t .ms{margin-left:auto;color:var(--mut);font-size:12px;white-space:nowrap}
+.ic{width:18px;text-align:center}.ok{color:var(--ok)}.bad{color:var(--bad)}.pend{color:var(--pend)}
+pre{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:8px;font-size:12px;overflow:auto;max-height:240px;margin:6px 0 0 26px}
+.barra{height:6px;background:var(--ln);border-radius:3px;overflow:hidden;margin:10px 0}.barra i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.res{font-size:16px;font-weight:600;margin:8px 0}
+.arq>summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;font-weight:600;padding:4px 0}.arq .n{margin-left:auto;font-weight:400;color:var(--mut);font-size:13px}
+.sec{font-size:13px;color:var(--mut);margin:12px 0 2px;font-weight:600}.it{display:flex;gap:8px;padding:3px 0;align-items:flex-start}.it input{margin-top:5px}
+.it.mud{background:color-mix(in srgb,var(--pend) 14%,transparent);border-radius:4px}.it.fe label{text-decoration:line-through;color:var(--mut)}
+code{background:var(--bg);padding:0 4px;border-radius:3px;font-size:.9em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chip{display:flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:2px 4px 2px 10px;font:12px ui-monospace,monospace}.chip button{border:0;background:none;color:var(--mut)}
+dialog{border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--ink);width:min(560px,94vw);padding:16px}dialog::backdrop{background:#0008}
+#dlgLista{max-height:300px;overflow:auto;margin:8px 0;border:1px solid var(--ln);border-radius:6px}#dlgLista button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;background:none;color:inherit}#dlgLista button:hover{background:var(--bg)}
+.msg{font-size:13px;margin:8px 0}.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+</style></head><body><main>
+<h1>Painel de testes — Tempo de Colheita</h1>
+<p class="sub">Rode os testes automatizados ou marque os testes manuais pendentes. Nada nas suas pastas é alterado, exceto os <code>.md</code> que você salvar.</p>
+<section id="aviso" class="hide" style="border-color:var(--pend)"><b class="pend">Aberto direto do arquivo.</b> Escolher pastas e marcar os testes manuais funciona, mas para <b>executar</b> os automatizados abra pelo servidor: dê duplo clique em <code>iniciar_painel.bat</code> e use <a href="http://127.0.0.1:4173">http://127.0.0.1:4173</a>.</section>
+<div class="modos"><button class="modo" id="mA" aria-pressed="false"><b>Testes automatizados</b><span>Roda todos os testes da pasta e mostra o relatório</span></button>
+<button class="modo" id="mM" aria-pressed="false"><b>Testes manuais</b><span>Checklist dos .md, salvar e exportar</span></button></div>
+
+<div id="pA" class="hide">
+<section><label class="f" for="iT">Pasta dos testes</label><div class="lin"><input type="text" id="iT" readonly placeholder="Nenhuma pasta escolhida"><button class="b" id="bT">📁 Escolher pasta</button></div>
+<label class="f" for="iP">Pasta do projeto (arquivos do jogo)</label><div class="lin"><input type="text" id="iP" readonly placeholder="Nenhuma pasta escolhida"><button class="b" id="bP">📁 Escolher pasta</button></div>
+<label style="display:flex;gap:8px;margin-bottom:12px"><input type="checkbox" id="cR" checked> Repetir os testes online também sob as regras do Firebase (usa <code>regras_firebase.json</code> da pasta dos testes)</label>
+<div id="achados" class="h"></div><div class="bar2"><button class="b p" id="bX" disabled>Executar</button><button class="b hide" id="bC">Cancelar</button></div></section>
+<section id="rel" class="hide"><div class="res" id="relT"></div><div class="barra"><i id="bar"></i></div><div id="lista"></div>
+<div id="falhas" class="hide" style="margin-top:14px;border-top:2px solid var(--bad);padding-top:12px"><div class="res bad" style="margin:0 0 6px">Falhas</div><div id="falhasLista"></div>
+<div class="bar2"><label>Repetir cada teste que falhou <input type="number" id="nRep" min="1" max="50" value="5" style="width:70px;flex:none"> vez(es)</label><button class="b p" id="bRep">Repetir falhas</button><button class="b" id="bFal">⬇ Baixar relatório de falhas (.md)</button></div>
+<div class="msg" id="repProg"></div><div class="h">O relatório de falhas é escrito para eu (Claude) ler depois: leva ambiente, como reproduzir, mensagens de erro distintas e o fim da saída de cada teste.</div></div><div class="bar2"><button class="b hide" id="bBaixa">⬇ Baixar relatório (.md)</button></div></section></div>
+
+<div id="pM" class="hide">
+<section><label class="f">Pastas com os arquivos .md dos testes manuais</label><div class="lin"><button class="b p" id="bM">📁 Adicionar pasta</button><button class="b" id="bRe" title="Ler os arquivos de novo">↻ Recarregar</button></div>
+<div class="h">Escolha pelo seletor do navegador (qualquer disco) e adicione quantas pastas quiser. Só entram .md com itens <code>- [ ]</code>. O Chrome vai pedir permissão para editar os arquivos.</div><div class="chips" id="chips"></div>
+<div class="bar2"><label><input type="checkbox" id="cP" checked> Esconder o que já estava feito</label></div></section>
+<div id="arqs"></div>
+<section id="acM" class="hide"><div class="msg" id="msgM"></div><div class="bar2"><button class="b p" id="bS" disabled>Salvar nos arquivos</button><button class="b" id="bE">⬇ Exportar situação (.md)</button></div>
+<div class="h" style="margin:8px 0 0">A exportação reúne os arquivos marcados em “incluir” e usa o que está na tela, mesmo sem salvar.</div></section></div>
+
+</main><script>
+const $=s=>document.querySelector(s),h=(t,a={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a))k.startsWith('on')?e[k]=v:k==='class'?e.className=v:e.setAttribute(k,v);e.append(...c.flat().filter(x=>x!=null&&x!==false));return e};
+const seg=s=>(s.match(/(\*\*.+?\*\*|`.+?`)/g)?s.split(/(\*\*.+?\*\*|`.+?`)/):[s]).map(p=>p.startsWith('**')?h('b',{},p.slice(2,-2)):p.startsWith('`')?h('code',{},p.slice(1,-1)):p);
+const fmtS=ms=>(ms/1000).toFixed(1)+' s',agora=()=>new Date().toLocaleString('pt-BR');
+const EXT=/\.(js|json|md|html|css|txt)$/i,AUX=['teste_comum.js','teste_regras_motor.js'];
+const lePasta=async d=>{const o=[];for await(const[nome,e]of d.entries()){if(e.kind==='file'&&EXT.test(nome)){const f=await e.getFile();if(f.size<5e6)o.push({nome,texto:await f.text()})}}return o.sort((a,b)=>a.nome.localeCompare(b.nome))};
+const escolher=async id=>{if(!window.showDirectoryPicker){alert('Este navegador não consegue escolher pastas. Use o Chrome ou o Edge.');return null}try{return await showDirectoryPicker({id,mode:'readwrite'})}catch{return null}};
+function modo(m){$('#mA').setAttribute('aria-pressed',m==='A');$('#mM').setAttribute('aria-pressed',m==='M');$('#pA').classList.toggle('hide',m!=='A');$('#pM').classList.toggle('hide',m!=='M');try{localStorage.setItem('tc_modo',m)}catch{}}
+$('#mA').onclick=()=>modo('A');$('#mM').onclick=()=>modo('M');
+const baixa=(nome,txt)=>{const a=h('a',{href:URL.createObjectURL(new Blob([txt],{type:'text/markdown'})),download:nome});document.body.append(a);a.click();a.remove()};
+
+// ---- automatizados ----
+let achT=[],fT=[],fP=[],resultados=[],ctrl=null,total=0;
+function descobrir(files){const leia={},lm=files.find(f=>f.nome==='LEIA-ME.md');if(lm)for(const l of lm.texto.split(/\r?\n/)){const m=l.match(/^\|\s*`([^`]+)`\s*\|\s*(.+?)\s*\|\s*$/);if(m)leia[m[1]]=m[2]}
+return files.filter(f=>/^teste.*\.js$/i.test(f.nome)&&!AUX.includes(f.nome)).map(f=>{const cab=[];for(const l of f.texto.split(/\r?\n/)){if(!/^\s*\/\//.test(l))break;const t=l.replace(/^\s*\/\/+\s*=*\s*|\s*=*\s*$/g,'');if(t&&!/^Uso:|^Rode:/i.test(t))cab.push(t)}
+return{arq:f.nome,desc:leia[f.nome]||cab.slice(0,2).join(' ').slice(0,380)||'(sem descrição no cabeçalho do arquivo)',sobRegras:/require\(['"]\.\/teste_comum/.test(f.texto)&&!/regras_firebase/.test(f.texto)}})}
+function info(){const t=fT.length?(achT.length?`Testes: ${achT.length} encontrado(s) — ${achT.map(x=>x.arq).join(', ')}.`:'⚠ Nenhum arquivo teste*.js na pasta dos testes.'):'',p=fP.length?`Projeto: ${fP.filter(f=>/\.js$/.test(f.nome)).length} arquivos .js lidos.`:'';$('#achados').textContent=[t,p].filter(Boolean).join('  ');$('#bX').disabled=!(achT.length&&fP.length)}
+$('#bT').onclick=async()=>{const d=await escolher('tctestes');if(!d)return;$('#iT').value=d.name;fT=await lePasta(d);achT=descobrir(fT);info()};
+$('#bP').onclick=async()=>{const d=await escolher('tcprojeto');if(!d)return;$('#iP').value=d.name;fP=await lePasta(d);info()};
+const nomeT=r=>r.arq+(r.modo==='regras'?'  (sob as regras do Firebase)':'');
+function linha(r){return h('div',{class:'t'},h('div',{class:'tt'},h('span',{class:'ic '+(r.ok?'ok':'bad')},r.ok?'✔':'✘'),h('b',{},nomeT(r)),h('span',{class:'ms'},fmtS(r.ms))),
+h('div',{class:'d'},'O que faz: '+r.desc),h('div',{class:'r '+(r.ok?'ok':'bad')},'Resultado: '+(r.ok?'passou':'FALHOU')+' — '+r.resumo),
+r.soSaida?h('div',{class:'d pend'},'⚠ O teste terminou com código 0 (não usa process.exit(1)), mas a saída dele relata falhas; o painel considera falha.'):null,!r.ok&&r.falhas.length?h('pre',{},r.falhas.join('\n')):null,!r.ok?h('details',{},h('summary',{class:'d'},'Fim da saída do teste'),h('pre',{},r.cauda)):null)}
+function resumoFinal(canc){const f=resultados.filter(r=>!r.ok).length;$('#relT').className='res '+(f?'bad':'ok');$('#relT').textContent=(canc?'Interrompido: ':'')+(f?`${f} de ${resultados.length} teste(s) com falha`:`Tudo passou (${resultados.length} execuções)`)}
+let ambiente={},falhasInfo=[];
+async function stream(fila,onTeste){ctrl=new AbortController();let canc=false;
+const resp=await fetch('/api/rodar',{method:'POST',headers:{'content-type':'application/json'},signal:ctrl.signal,body:JSON.stringify({testes:fT,projeto:fP,fila})});
+const rd=resp.body.getReader(),dec=new TextDecoder();let buf='';
+for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const ev=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);
+if(ev.tipo==='inicio'){total=ev.total;ambiente={node:ev.node,so:ev.so}}else if(ev.tipo==='teste')onTeste(ev);else if(ev.tipo==='erro')throw new Error(ev.msg);else if(ev.tipo==='fim')canc=ev.cancelado}}
+return canc}
+const ocupado=on=>{$('#bX').disabled=on;$('#bRep').disabled=on;$('#bC').classList.toggle('hide',!on);if(!on)info()};
+$('#bX').onclick=async()=>{const tem=fT.some(f=>f.nome==='regras_firebase.json'),fila=[];for(const t of achT){fila.push({arq:t.arq,desc:t.desc,modo:'normal'});if($('#cR').checked&&t.sobRegras&&tem)fila.push({arq:t.arq,desc:t.desc,modo:'regras'})}
+resultados=[];total=0;falhasInfo=[];$('#rel').classList.remove('hide');$('#lista').replaceChildren();$('#falhas').classList.add('hide');$('#bBaixa').classList.add('hide');$('#bar').style.width='0';$('#relT').className='res';$('#relT').textContent='Enviando arquivos e executando…';ocupado(true);let canc=false;
+try{canc=await stream(fila,ev=>{resultados.push(ev);$('#lista').append(linha(ev));$('#bar').style.width=(100*resultados.length/total)+'%';$('#relT').textContent=`Executando… ${resultados.length}/${total}`})}
+catch(e){if(e.name==='AbortError')canc=true;else{$('#relT').className='res bad';$('#relT').textContent=location.protocol==='file:'?'⚠ Para executar, abra o painel pelo servidor (iniciar_painel.bat).':'⚠ '+e.message}}
+if(resultados.length){resumoFinal(canc);$('#bBaixa').classList.remove('hide');montaFalhas()}ocupado(false)};
+// ---- falhas e repetição ----
+const chave=r=>r.falhas.length?r.falhas.slice(0,4).join('\n'):r.resumo;
+function classe(f){const n=f.reps.length;if(!n)return{t:'ainda não repetido',c:'pend',k:'não repetido'};const ok=f.reps.filter(r=>r.ok).length;
+if(!ok)return{t:`falha consistente — falhou ${n} de ${n} repetições`,c:'bad',k:`falha consistente (0 de ${n} repetições passaram)`};
+if(ok===n)return{t:`não reproduziu — passou ${n} de ${n} repetições (intermitente raro ou depende do ambiente)`,c:'pend',k:`não reproduziu (${n} de ${n} repetições passaram)`};
+return{t:`intermitente — passou ${ok} de ${n} repetições`,c:'pend',k:`intermitente (${ok} de ${n} repetições passaram)`}}
+const distintas=f=>{const m=new Map();[f.t,...f.reps].filter(r=>!r.ok).forEach(r=>{const k=chave(r);m.set(k,(m.get(k)||0)+1)});return[...m]};
+function montaFalhas(){falhasInfo=resultados.filter(r=>!r.ok).map(r=>({t:r,reps:[]}));$('#falhas').classList.toggle('hide',!falhasInfo.length);$('#repProg').textContent='';desenhaFalhas()}
+function desenhaFalhas(){$('#falhasLista').replaceChildren(...falhasInfo.map(f=>{const c=classe(f);return h('div',{class:'t'},h('div',{class:'tt'},h('span',{class:'ic bad'},'✘'),h('b',{},nomeT(f.t))),h('div',{class:'d'},'O que faz: '+f.t.desc),
+h('div',{class:'r bad'},'O que falhou: '+f.t.resumo),f.t.soSaida?h('div',{class:'d pend'},'⚠ O teste terminou com código 0 (não usa process.exit(1)), mas a saída dele relata falhas; o painel considera falha.'):null,h('pre',{},distintas(f).map(([k,n])=>(f.reps.length?`[${n}×] `:'')+k).join('\n\n')),h('div',{class:'r '+c.c},'Repetição: '+c.t+(f.reps.length?'  ('+f.reps.map(r=>r.ok?'✔':'✘').join(' ')+')':'')))}))}
+$('#bRep').onclick=async()=>{const n=Math.max(1,Math.min(50,parseInt($('#nRep').value)||1));$('#nRep').value=n;falhasInfo.forEach(f=>f.reps=[]);
+const fila=falhasInfo.flatMap(f=>Array(n).fill({arq:f.t.arq,modo:f.t.modo,desc:f.t.desc}));let k=0;ocupado(true);$('#repProg').textContent=`Repetindo… 0/${fila.length}`;desenhaFalhas();
+try{await stream(fila,ev=>{k++;const f=falhasInfo.find(x=>x.t.arq===ev.arq&&x.t.modo===ev.modo);f&&f.reps.push(ev);$('#repProg').textContent=`Repetindo… ${k}/${fila.length}`;desenhaFalhas()});$('#repProg').textContent=`Repetição concluída (${k} execuções).`}
+catch(e){$('#repProg').textContent=e.name==='AbortError'?`Interrompido após ${k} execuções.`:'⚠ '+e.message}ocupado(false)};
+$('#bFal').onclick=()=>{const F='```',cod=t=>`${F}text\n${String(t).trim()}\n${F}`,n=falhasInfo.length?falhasInfo[0].reps.length:0,ini=falhasInfo.length;
+const faltam=new Set();for(const f of falhasInfo)for(const r of [f.t,...f.reps])for(const l of [r.resumo,...r.falhas,r.cauda]){for(const x of String(l).matchAll(/Cannot find module '\.\/([^']+)'|ENOENT[^']*'[^']*[\\/]([^'\\/]+)'/g))faltam.add(x[1]||x[2])}
+let m=`# Relatório de falhas — testes automatizados (Tempo de Colheita)\n\n> Gerado pelo painel de testes em ${agora()}. Cada teste roda num processo Node separado, numa pasta temporária com os arquivos do jogo e os arquivos de teste copiados juntos. Os testes usam Firebase falso e peças falsas de cartas/config (ver o LEIA-ME dos testes). **Modo "regras"** = o mesmo teste com \`REGRAS=regras_firebase.json\`.\n\n## Ambiente\n\n- Node: ${ambiente.node||'?'} · SO: ${ambiente.so||'?'}\n- Pasta dos testes: \`${$('#iT').value}\` (${fT.length} arquivos lidos)\n- Pasta do projeto: \`${$('#iP').value}\` (${fP.length} arquivos lidos: ${fP.map(f=>f.nome).join(', ')||'nenhum'})\n- Execução inicial: ${resultados.length} execuções, **${ini} com falha**\n- Repetições por teste que falhou: ${n?n:'não feitas'}\n\n`;
+m+=`## Resumo\n\n| Teste | Modo | Classificação | Resumo da falha |\n|---|---|---|---|\n`+falhasInfo.map(f=>`| ${f.t.arq} | ${f.t.modo} | ${classe(f).k} | ${(f.t.resumo+(f.t.falhas[0]&&!f.t.resumo.includes(f.t.falhas[0])?' — '+f.t.falhas[0]:'')).replace(/\|/g,'/')} |`).join('\n')+'\n\n';
+if(faltam.size)m+=`## Arquivos/módulos não encontrados\n\nAs mensagens citam estes arquivos, que provavelmente não estavam na pasta do projeto ou dos testes: ${[...faltam].map(x=>'`'+x+'`').join(', ')}\n\n`;
+m+='## Detalhes por teste\n';
+falhasInfo.forEach((f,i)=>{const c=classe(f),ult=[...f.reps].reverse().find(r=>!r.ok),dif=ult&&chave(ult)!==chave(f.t);
+m+=`\n### ${i+1}. ${f.t.arq} (modo ${f.t.modo})\n\n- **O que o teste faz:** ${f.t.desc}\n- **Para reproduzir:**\n\n${F}bash\ncd <pasta com jogo + testes>\n${f.t.modo==='regras'?'REGRAS=regras_firebase.json ':''}node ${f.t.arq}\n${F}\n\n- **Classificação:** ${c.k}\n${f.t.soSaida?'- **Atenção:** o teste saiu com código 0 (sem `process.exit(1)`), mas a saída relata falhas; o painel considerou falha.\n':''}- **Tentativas (✘ falhou, ✔ passou):** execução inicial ✘ ${f.reps.length?'· repetições '+f.reps.map(r=>r.ok?'✔':'✘').join(' '):''}\n- **Tempo da execução inicial:** ${fmtS(f.t.ms)}\n- **Mensagens de falha distintas:**\n\n${cod(distintas(f).map(([k,q])=>(f.reps.length?`[${q}×] `:'')+k).join('\n\n'))}\n\n- **Fim da saída da primeira falha:**\n\n${cod(f.t.cauda)}\n`+(dif?`\n- **Fim da saída de uma repetição que falhou de forma diferente:**\n\n${cod(ult.cauda)}\n`:'');});
+m+=`\n## Como usar este relatório\n\nEnvie este arquivo junto com os arquivos do jogo ligados ao teste que falha (o nome do teste e as mensagens acima indicam quais). Falhas "consistentes" apontam para erro de código ou de arquivo faltando; "intermitentes" apontam para tempo/ordem (corridas); "não reproduziu" pode ter sido instabilidade do ambiente.\n`;
+baixa('relatorio_falhas_'+new Date().toISOString().slice(0,10)+'.md',m)};
+$('#bC').onclick=()=>ctrl&&ctrl.abort();
+$('#bBaixa').onclick=()=>{const f=resultados.filter(r=>!r.ok).length;let m=`# Relatório de testes automatizados\n\nGerado em ${agora()}\n\n- Pasta dos testes: \`${$('#iT').value}\`\n- Pasta do projeto: \`${$('#iP').value}\`\n- **Resultado: ${f?f+' de '+resultados.length+' com falha':'tudo passou'}**\n\n| Teste | Resultado | Resumo | Tempo |\n|---|---|---|---|\n`;
+m+=resultados.map(r=>`| ${nomeT(r)} | ${r.ok?'✅ passou':'❌ falhou'} | ${r.resumo.replace(/\|/g,'/')} | ${fmtS(r.ms)} |`).join('\n')+'\n\n## Detalhes\n';
+m+=resultados.map(r=>`\n### ${r.ok?'✅':'❌'} ${nomeT(r)}\n- **O que faz:** ${r.desc}\n- **Resultado:** ${r.ok?'passou':'falhou'} — ${r.resumo} (${fmtS(r.ms)})\n${r.soSaida?'- **Atenção:** saiu com código 0, mas a saída relata falhas (considerado falha).\n':''}`+(r.ok?'':r.falhas.map(l=>'  - `'+l+'`').join('\n')+'\n')).join('');baixa('relatorio_testes_automatizados_'+new Date().toISOString().slice(0,10)+'.md',m)};
+
+// ---- manuais (o navegador lê e grava os .md direto) ----
+const CHK=/^(\s*[-*]\s+\[)([ xX])(\]\s+)(.*)$/;
+let dirs=[],arqs=[];
+const total_=a=>a.itens.length,feitos=a=>a.itens.filter(i=>i.feito).length,mudancas=a=>a.itens.filter(i=>i.feito!==i.orig);
+function parse(txt){const itens=[];let secao='';txt.split(/\r?\n/).forEach((l,i)=>{const t=l.match(/^#{1,4}\s+(.*)/);if(t)secao=t[1].trim();const m=l.match(CHK);if(m)itens.push({linha:i,feito:m[2]!==' ',texto:m[4],secao,inicial:m[2]!==' ',orig:m[2]!==' '})});return itens}
+async function carrega(){$('#chips').replaceChildren(...dirs.map((d,i)=>h('span',{class:'chip'},d.name,h('button',{title:'remover',onclick:()=>{dirs.splice(i,1);carrega()}},'✕'))));arqs=[];
+for(const d of dirs)for await(const[nome,e]of d.entries()){if(e.kind!=='file'||!/\.md$/i.test(nome))continue;const itens=parse(await(await e.getFile()).text());if(itens.length)arqs.push({fh:e,nome:dirs.length>1?d.name+'/'+nome:nome,itens,incluir:true})}
+arqs.sort((a,b)=>a.nome.localeCompare(b.nome));desenha()}
+$('#bM').onclick=async()=>{const d=await escolher('tcmd');if(!d)return;if(!(await Promise.all(dirs.map(x=>x.isSameEntry(d)))).some(Boolean))dirs.push(d);carrega()};
+$('#bRe').onclick=()=>{if(!arqs.some(a=>mudancas(a).length)||confirm('Há alterações não salvas. Recarregar mesmo assim?'))carrega()};$('#cP').onchange=desenha;
+function desenha(){$('#acM').classList.toggle('hide',!arqs.length);const esc=$('#cP').checked;
+$('#arqs').replaceChildren(...arqs.map((a,ai)=>{const sec=[];a.itens.forEach(i=>{if(esc&&i.inicial)return;let g=sec.find(s=>s.n===i.secao);if(!g)sec.push(g={n:i.secao,l:[]});g.l.push(i)});
+return h('section',{},h('details',{class:'arq',open:''},h('summary',{},h('label',{onclick:e=>e.stopPropagation()},h('input',{type:'checkbox',checked:a.incluir?'':null,onchange:e=>{a.incluir=e.target.checked}}),' incluir '),a.nome,h('span',{class:'n'},`${feitos(a)}/${total_(a)} feitos`+(mudancas(a).length?' · não salvo':''))),
+...(sec.length?sec.map(g=>[h('div',{class:'sec'},...seg(g.n||'(sem seção)')),...g.l.map(i=>{const id='c'+ai+'_'+i.linha,cb=h('input',{type:'checkbox',id,onchange:e=>{i.feito=e.target.checked;desenha()}});cb.checked=i.feito;return h('div',{class:'it'+(i.feito?' fe':'')+(i.feito!==i.orig?' mud':'')},cb,h('label',{for:id},seg(i.texto)))})]):[h('div',{class:'h'},'Nada pendente neste arquivo. 🎉')])))}));
+const n=arqs.reduce((s,a)=>s+mudancas(a).length,0);$('#bS').disabled=!n;$('#msgM').className='msg';$('#msgM').textContent=n?`${n} alteração(ões) ainda não salva(s).`:'';
+if(!arqs.length&&dirs.length)$('#arqs').replaceChildren(h('section',{},'Nenhum .md com itens - [ ] nas pastas escolhidas.'))}
+async function salva(a){const m=mudancas(a),bruto=await(await a.fh.getFile()).text(),eol=bruto.includes('\r\n')?'\r\n':'\n',L=bruto.split(/\r?\n/);
+for(const i of m){const x=L[i.linha]&&L[i.linha].match(CHK);if(!x||x[4]!==i.texto)throw new Error(`${a.nome}: o arquivo mudou desde que foi carregado (linha ${i.linha+1}). Use ↻ Recarregar.`)}
+for(const i of m)L[i.linha]=L[i.linha].replace(CHK,(_,p,__,c,d)=>p+(i.feito?'x':' ')+c+d);
+const w=await a.fh.createWritable();await w.write(L.join(eol));await w.close();m.forEach(i=>i.orig=i.feito)}
+$('#bS').onclick=async()=>{try{for(const a of arqs)if(mudancas(a).length)await salva(a);desenha();$('#msgM').className='msg ok';$('#msgM').textContent='Salvo em '+agora()+'.'}catch(e){$('#msgM').className='msg bad';$('#msgM').textContent='⚠ '+e.message}};
+$('#bE').onclick=()=>{const sel=arqs.filter(a=>a.incluir);if(!sel.length){$('#msgM').textContent='Marque “incluir” em pelo menos um arquivo.';return}
+const T=sel.reduce((s,a)=>s+total_(a),0),F=sel.reduce((s,a)=>s+feitos(a),0);let m=`# Situação dos testes manuais\n\nGerado em ${agora()} — ${sel.length} arquivo(s)\n\n**${F} de ${T} itens feitos (${Math.round(100*F/T)}%); ${T-F} pendente(s).**\n\n## Resumo por arquivo\n\n| Arquivo | Feitos | Pendentes | Progresso |\n|---|---|---|---|\n`;
+m+=sel.map(a=>`| ${a.nome} | ${feitos(a)} | ${total_(a)-feitos(a)} | ${Math.round(100*feitos(a)/total_(a))}% |`).join('\n')+'\n\n## Pendentes\n';
+const grupo=(a,f)=>{const g=[];a.itens.filter(i=>i.feito===f).forEach(i=>{let x=g.find(s=>s.n===i.secao);if(!x)g.push(x={n:i.secao,l:[]});x.l.push(i)});return g};
+sel.forEach(a=>{const g=grupo(a,false);m+=`\n### ${a.nome}\n`+(g.length?g.map(s=>`\n**${(s.n||'(sem seção)').replace(/\*\*/g,'')}**\n\n`+s.l.map(i=>`- [ ] ${i.texto}`).join('\n')).join('\n')+'\n':'\nNada pendente.\n')});
+m+='\n## Concluídos\n';sel.forEach(a=>{const g=grupo(a,true);m+=`\n### ${a.nome}\n`+(g.length?'\n'+g.map(s=>s.l.map(i=>`- [x] ${i.texto}`+(s.n?` _(${s.n.replace(/\*\*/g,'')})_`:'')).join('\n')).join('\n')+'\n':'\nNenhum ainda.\n')});
+baixa('situacao_testes_manuais_'+new Date().toISOString().slice(0,10)+'.md',m)};
+let mo='A';try{mo=localStorage.getItem('tc_modo')||'A'}catch{}modo(mo);
+if(location.protocol==='file:')$('#aviso').classList.remove('hide');
+</script></body></html>

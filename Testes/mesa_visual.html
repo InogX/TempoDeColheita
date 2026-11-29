@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="style.css"></head>
+<body><header><h1>🌾 Tempo de Colheita</h1></header><main id="app"></main>
+<script src="cartas.js"></script><script src="config.js"></script><script src="estado.js"></script><script src="cartas-visual.js"></script><script src="consultas.js"></script><script src="objetivos.js"></script><script src="rodada.js"></script>
+<script src="acoes-turno.js"></script><script src="acoes-economia.js"></script><script src="acoes-plantio.js"></script><script src="acoes-mercado.js"></script><script src="comandos.js"></script><script src="bot.js"></script><script src="dev.js"></script>
+<script src="menu.js"></script><script src="pecas-tela.js"></script><script src="visao.js"></script><script src="janelas.js"></script><script src="tela.js"></script><script src="zoom.js"></script><script src="mesa.js"></script>
+<script>
+window.Online = { ativo: true, host: true, VERSAO: 'teste', aposRender() {}, campos() { return null; }, restaura() {}, sair() {} };
+// monta uma partida online simulada: eu = jogador 0, a vez é do jogador 1 (humano), então EU vejo a MESA
+window.monta = (n, camposPorJogador, mao) => {
+  localStorage.removeItem('tc_mesa'); localStorage.removeItem('tc_mesa_gira');
+  EU = 0; const nomes = ['Você', 'Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê', 'Gui', 'Hel', 'Ivo'].slice(0, n);
+  A.new({ nomes, bots: nomes.map(() => ''), first: 1, online: true });
+  S.players.forEach((p, i) => { const nc = Array.isArray(camposPorJogador) ? camposPorJogador[i % camposPorJogador.length] : camposPorJogador;
+    p.fields = [...Array(nc)].map((_, j) => { const c = { ...CARDS.campo[(i + j) % CARDS.campo.length], uid: ++S.uid }; return { c, plots: j % 2 ? [{ c: { ...CARDS.plantacao[j % 5], nivel: 1 + (j % 3), uid: ++S.uid } }] : [] }; });
+    p.hand = [...Array(mao)].map(() => pull('plantacao')); p.coins = 300 + i * 50; });
+  if (typeof novaLoja === 'function') novaLoja(S.players[0]);
+  S.log.push('Ana comprou um campo', 'Beto plantou Soja'); render(); };
+</script></body></html>

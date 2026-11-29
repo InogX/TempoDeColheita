@@ -1,0 +1,316 @@
+/* =====================================================================
+   FICHA TÉCNICA: style.css cuida só da APARÊNCIA (cores, tamanhos, posições, zoom, animação). Não tem regra do jogo.
+   TEMPO DE COLHEITA - style.css
+   Seções: 1 Variáveis · 2 Base · 3 Layout · 4 Tela do jogo · 5 Cartas ·
+           6 Grades de cartas · 7 Sprites e estados · 8 Zoom, modal e eventos ·
+           9 Celular e telas pequenas (media queries; PC = tudo acima)
+   ===================================================================== */
+
+/* ---------- 1. VARIÁVEIS ---------- */
+:root{
+  --bg:#f2f0eb; --box:#fff; --ink:#2b2b2b; --line:#cfcac0; --acc:#6b7f5a;
+  --ratio-campo:1248/832;         /* cartas de CAMPO: horizontal 3:2 (arte 1248x832) */
+  --ratio-carta:576/1032;         /* DEMAIS cartas (recurso, objetivo, eventos): vertical (arte 576x1032) */
+}
+@media(prefers-color-scheme:dark){:root{--bg:#1e1f1c;--box:#2a2b27;--ink:#e8e6e0;--line:#44453f;--acc:#8fa57c}}
+
+/* ---------- 2. BASE ---------- */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}   /* sem zoom acidental por toque duplo */
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:1.2rem;margin:0}
+main{max-width:1400px;margin:auto;padding:16px 16px 200px}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 10px;margin:2px;cursor:pointer}
+button:hover{opacity:.85}
+button.ok{background:#4f8a3c}     /* preço: dá para comprar */
+button.no{background:#b3443c}     /* preço: sem moedas */
+input,select{padding:5px;margin:2px;background:var(--box);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+
+/* ---------- 3. LAYOUT GERAL ---------- */
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.box{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:10px;flex:1;min-width:250px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:.95rem}
+.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;font-size:1.05rem}
+.log{font-size:.8rem;opacity:.8}
+
+/* ---------- 4. TELA DO JOGO ---------- */
+/* área de compra (campos à venda): as cartas se ajustam sozinhas pela função fit() do tela.js */
+.center{position:relative;width:60%;min-width:200px;height:34vh;height:34dvh;min-height:230px;margin:8px auto;overflow:auto;border:2px dashed var(--line);border-radius:8px;padding:8px;text-align:center}
+.center h3{margin:0 0 6px}
+#hud{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:center;padding:6px;background:var(--box);border-bottom:2px solid var(--line)}  /* barra de recursos */
+.hi{display:flex;align-items:center;gap:6px;font-size:1.15rem}
+.cards.mine{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0}   /* seus campos */
+.cards.mine .card{width:170px}
+.hand{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;gap:6px;pointer-events:none}   /* sua mão: metade escondida */
+.hand .card{width:130px;margin:0;transform:translateY(calc((1 - var(--hs,.5)) * 100%));transition:transform .2s;pointer-events:auto}
+@media(hover:hover){.hand .card:hover{transform:translateY(8%)}}                                           /* hover: a carta sobe */
+.side{position:fixed;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:6px}  /* outros jogadores nas laterais */
+.sideL{left:0}
+.sideR{right:0;align-items:flex-end}
+.tab{min-width:84px;max-width:150px;padding:6px 10px;background:var(--box);border:2px solid var(--line);cursor:pointer;transition:transform .2s;font-size:.8rem}
+.sideL .tab{border-left:0;border-radius:0 8px 8px 0}
+.sideR .tab{border-right:0;border-radius:8px 0 0 8px}
+@media(hover:hover){.sideL .tab:hover{transform:translateX(14px)}
+.sideR .tab:hover{transform:translateX(-14px)}}
+.tab small{display:block;opacity:.85}
+.tab.vis{max-width:300px}
+.vw{grid-template-columns:repeat(auto-fill,170px)}                                    /* janela das fazendas de um jogador */
+.pickmsg{margin-left:8px}
+
+/* ---------- 5. CARTAS ---------- */
+.card{position:relative;display:flex;flex-direction:column;aspect-ratio:var(--ratio-carta);width:150px;min-height:0;margin:4px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg) center/cover;font-size:.75rem;cursor:zoom-in}
+.card.campo{aspect-ratio:var(--ratio-campo)}
+.card b{display:block;margin-bottom:4px}
+.card small{display:block;opacity:.85}
+.card .ex{margin-top:2px;padding:0;background:none;border-radius:6px;font-size:.75rem}   /* bloco dos botões/infos dentro da carta */
+.card .ex button{width:100%;padding:6px 8px;margin:0;font-size:.75rem;border-radius:5px}   /* botões de preço/ação */
+
+/* ---------- 6. GRADES DE CARTAS ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,130px));gap:4px;justify-content:start}
+.cards .card{width:100%;min-width:0;margin:0;overflow:hidden}
+.center .cards{justify-content:center}
+.fs{display:flex;flex-direction:column;gap:4px}                                       /* campo à venda: carta + botão de compra ABAIXO dela */
+.fsb{display:flex;gap:4px}.fsb button{flex:1;width:auto}.fsb .lk{flex:0 0 40px;background:#7a7a72}.fsb .lk.on{background:#c98a1b}  /* botão de comprar + botão de travar */
+.fs button{width:100%;margin:0;padding:6px}                                                    /* colunas definidas pelo fit() */
+
+/* ---------- 7. SPRITES E ESTADOS ---------- */
+.card.sp{justify-content:flex-end;border:0;border-radius:0;background-color:transparent;background-size:100% 100%;background-repeat:no-repeat}  /* carta com PNG: sem fundo nem cantos cinza */
+.circ{position:absolute;right:6px;bottom:6px;display:flex;gap:3px}                    /* culturas que o campo aceita: canto inferior direito */
+.fv{position:absolute;left:8px;bottom:4px;font-size:1.05rem;font-weight:800;line-height:1;color:#000;pointer-events:none;
+  text-shadow:-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff}                      /* vagas livres: preto, negrito, contorno branco fino */
+.dot{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#d8d4c8 center/cover;border:2px solid #fff;font-size:.6rem;color:#333;box-shadow:0 1px 3px #0006}
+.card.night{filter:brightness(.55)}                                                       /* campo de noite sem sprite noturna */
+.card.chrome::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;  /* borda cromada sem sprite */
+  background:linear-gradient(135deg,#fff,#8e99a4 25%,#eef2f6 50%,#6f7b86 75%,#fff);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.dot.big{width:34px;height:34px;font-size:.8rem}                                  /* símbolos da barra de recursos */
+.dot.ic{position:relative;width:18px;height:18px;font-size:.7rem;border-width:1px}   /* ícones pequenos (moeda e recursos em textos) */
+.dot.s{background-color:transparent;background-size:contain;background-repeat:no-repeat;border:0;box-shadow:none}   /* sprite PNG: sem contorno nem fundo */
+.mo{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.sep{margin:0 6px;opacity:.6}
+.inf{margin-top:3px;font-size:.8rem}
+.inf div{display:flex;flex-wrap:wrap;align-items:center;margin-top:2px}
+.card.pick{box-shadow:0 0 0 3px #f2c200,0 0 12px #f2c200;cursor:pointer}              /* campo que aceita o plantio (carta sem imagem) */
+.card.sp.pick{box-shadow:none;filter:drop-shadow(0 0 3px #f2c200) drop-shadow(0 0 7px #f2c200)}   /* com PNG: o brilho segue o contorno da arte */
+.card.sp.pick.night{filter:brightness(.55) drop-shadow(0 0 3px #f2c200) drop-shadow(0 0 7px #f2c200)}
+.card.gray{filter:grayscale(1)}                                                       /* campo que NÃO aceita */
+.card.night.gray{filter:brightness(.55) grayscale(1)}
+
+/* ---------- 8. ZOOM, MODAL E EVENTOS ---------- */
+#zoom{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:#000b;cursor:zoom-out}
+#zoom .card{margin:0;padding:12px;font-size:min(3vw,1.4rem);cursor:default;animation:zin .25s ease}
+#zoom .card.campo{width:min(86vw,720px)}                  /* zoom de campo (horizontal): limite pela largura */
+#zoom .card:not(.campo){width:auto;height:min(88vh,860px);height:min(88dvh,860px)}  /* zoom das demais cartas (vertical): limite pela altura */
+#zoom .dot{width:66px;height:66px;font-size:1.35rem}   /* símbolo da cultura no zoom (antes 44px; 66px = 150%) */
+@keyframes zin{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+#modal{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;overflow:auto;background:#0008}
+#modal .box{flex:none;max-width:900px;max-height:90vh;max-height:90dvh;overflow:auto}
+#modal .box.wide{width:min(1500px,96vw);max-width:none}                  /* janela do Mercado: larga e baixa */
+.mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;margin-top:8px}
+.mk section{min-width:0}
+.mk h4{margin:4px 0 8px}
+.mkc{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}                    /* sem esticar: cada carta mantém a própria proporção */
+.of{display:flex;flex-direction:column;gap:4px}                                      /* oferta: cabeçalho (vendedor, preço, botão) acima da carta */
+.of{min-width:170px}                                                    /* o cabeçalho tem espaço mesmo com a carta estreita */
+.of.rv{width:210px}
+.of.h .card{width:150px;margin:0}
+.of.v .card{width:120px;margin:0}
+.oh{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.8rem}
+.oh .ot{font-weight:700;color:#000;text-shadow:-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff}
+.oh input{width:72px;margin:0}
+.oh button{margin:0;padding:4px 8px}
+.gal{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}                   /* recursos plantados de outro jogador, lado a lado */
+.gal .card{width:130px;margin:0}
+#evb{position:fixed;right:8px;bottom:8px;z-index:5;width:240px;padding:8px;background:var(--box);border:2px solid var(--line);border-radius:8px;font-size:.75rem}
+#evb b{display:block;margin-top:4px}
+#zoom .zp{max-width:300px;margin-left:16px;padding:12px;background:var(--box);border-radius:8px;font-size:.9rem;cursor:default;overflow:auto;max-height:88vh;max-height:88dvh}
+#zoom .zp div{margin-top:6px}
+.rbox{display:inline-block;vertical-align:top;min-width:200px;margin:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:.85rem}
+.rl{display:grid;grid-template-columns:1fr 1fr auto;gap:4px;align-items:center;margin:6px 0}   /* venda de recurso: nome numa linha, campos na outra */
+.rl span{grid-column:1/-1}
+.rl input{width:100%;margin:0}
+.rl button{margin:0}
+.dvr{margin:8px 0;padding-top:8px;border-top:1px solid var(--line)}
+.dvr button,.dvr select{margin:2px}
+#zoom .fv{font-size:2.2rem;left:16px;bottom:10px}
+#zoom .pr{margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
+#zoom .pr button{margin:4px 4px 0 0}
+#zoom.anim{cursor:wait}
+#zoom .stk{display:grid}                                                              /* melhoria: carta antiga vira a nova (duração em UPGRADE_MS no zoom.js) */
+#zoom .stk>div{grid-area:1/1}
+#zoom .stk .o{animation:upOld 2s forwards}
+#zoom .stk .n{animation:upNew 2s forwards}
+@keyframes upOld{0%,25%{opacity:1;transform:scale(1)}60%,100%{opacity:0;transform:scale(1.08)}}
+@keyframes upNew{0%,25%{opacity:0;transform:scale(.94)}60%{opacity:1;transform:scale(1.08)}80%,100%{opacity:1;transform:scale(1)}}
+
+/* ---------- 9. CELULAR E TELAS PEQUENAS ----------
+   Três critérios (o mesmo COMPACT_Q está em tela.js):
+   A) compacto = largura até 700px OU altura até 520px · B) estreito = largura até 700px · C) baixo = altura até 520px (celular deitado)
+   No PC os grupos novos (.seats .board .acts) são display:contents e não mudam nada. */
+.seats,.board,.acts{display:contents}
+.evh,.mx{display:none}
+.rl.f{grid-template-columns:1fr auto}                                      /* Feira: nome, texto do estoque, e só depois campo + botão */
+.rl .rt{font-size:.8rem;opacity:.9}
+
+/* A) compacto */
+@media (max-width:700px),(max-height:520px){
+  :root{--tap:44px;--hs:.6;--hw:min(130px,calc((100vw - 28px) / 5))}   /* --hs = fração da carta da mão que aparece · --hw = largura da carta da mão */
+  html,body{overflow-x:hidden}
+  header{padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
+  h1{font-size:1rem}
+  main{padding:8px max(10px,env(safe-area-inset-right)) calc(var(--hw) * 1.8 * var(--hs) + 28px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  button{min-height:var(--tap);padding:8px 12px;font-size:.95rem}
+  input,select{font-size:16px;min-height:var(--tap)}                        /* 16px: o iPhone não dá zoom ao tocar no campo */
+  input[type=checkbox]{min-height:0;width:22px;height:22px}
+  /* barra de recursos */
+  #hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:4px;padding:6px max(6px,env(safe-area-inset-right)) 6px max(6px,env(safe-area-inset-left))}
+  .hi{flex-direction:column;gap:2px;font-size:1rem}
+  .dot.big{width:30px;height:30px}
+  /* mão: cartas em largura relativa, sem hover */
+  .hand{bottom:env(safe-area-inset-bottom);gap:4px;padding:0 6px}
+  .hand .card{flex:0 1 var(--hw);width:var(--hw);min-width:0;padding:3px;font-size:.6rem}
+  /* abas dos jogadores viram uma faixa de botões */
+  .seats{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+  .side{display:contents}                                                      /* as abas dos dois lados formam uma só faixa */
+  .tab,.tab.vis,.sideL .tab,.sideR .tab{display:flex;flex-direction:column;justify-content:center;flex:1 1 110px;min-width:0;max-width:none;min-height:var(--tap);border:2px solid var(--line);border-radius:8px}
+  .tab.vis{flex-basis:100%}
+  .sideL .tab:hover,.sideR .tab:hover{transform:none}
+  /* eventos ativos: barra recolhível */
+  #evb{position:static;width:auto;margin:4px 0 8px;padding:0}
+  .evh{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:var(--tap);padding:0 12px;font-size:.85rem;font-weight:700;cursor:pointer}
+  .evc{display:none;padding:0 12px 10px;font-size:.8rem}
+  #evb.open .evc{display:block}
+  #evb .car{transition:transform .2s}
+  #evb.open .car{transform:rotate(180deg)}
+  /* campos à venda e seus campos */
+  .center{width:auto;min-width:0;height:auto;min-height:0;overflow:visible;margin:6px 0;padding:8px 4px}
+  .cards.mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+  .cards.mine .card{width:100%;margin:0}
+  /* janelas em tela cheia + botão ✕ fixo no canto */
+  #modal{align-items:stretch;justify-content:stretch;overflow:hidden;background:var(--box)}
+  #modal .box,#modal .box.wide{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;
+    padding:calc(14px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  #modal .box h3{min-height:var(--tap);margin:0 0 8px;padding-right:56px;font-size:1.05rem}
+  .mx{display:flex;position:fixed;top:calc(8px + env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:9;width:var(--tap);height:var(--tap);align-items:center;justify-content:center;border-radius:50%;background:var(--acc);color:#fff;font-size:1.2rem;box-shadow:0 2px 6px #0005;cursor:pointer}
+  .of{min-width:0}
+  .rbox{min-width:0}
+  .menu{max-width:520px;margin:0 auto}
+  .menu label{display:block;margin:8px 0}
+  .menu .nm,.menu #n,.menu #f{display:block;width:100%}
+}
+
+/* B) estreito (celular em pé) */
+@media (max-width:700px){
+  .top{flex-direction:column;align-items:stretch;gap:8px;padding:8px 0}
+  .st{font-size:1rem;line-height:1.35}
+  .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .acts button{margin:0;white-space:normal;line-height:1.15}
+  .acts .end{order:4;grid-column:span 2;background:#4f8a3c;font-weight:700;font-size:1.05rem}   /* botão principal */
+  .acts .quit{order:5;background:#8a6a5a}                                                       /* longe do principal, cor diferente */
+  .acts .dev{order:6;grid-column:1/-1}
+  .pickmsg{margin:0;padding:8px;background:var(--box);border:2px solid #f2c200;border-radius:8px}
+  .mk{grid-template-columns:1fr;gap:14px}
+  .of.rv{width:100%}
+  .vw{grid-template-columns:repeat(2,1fr)}
+  .gal .card{width:calc(50% - 4px)}
+}
+
+/* C) baixo (celular deitado): sem cabeçalho, recursos e botões compactos, campos lado a lado */
+@media (max-height:520px){
+  :root{--hs:.55;--hw:min(84px,calc((100vw - 28px) / 5))}
+  header{display:none}
+  #hud{display:flex;flex-wrap:nowrap;justify-content:center;gap:4px 14px;padding:4px 6px}
+  .hi{flex-direction:row;gap:5px}
+  .dot.big{width:26px;height:26px}
+  .top{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 0}
+  .acts{display:flex;flex-wrap:wrap;gap:6px}
+  .acts .end,.acts .quit,.acts .dev{order:0;grid-column:auto}
+  .board{display:flex;gap:10px;align-items:flex-start}
+  .board .center{flex:1 1 0;min-width:0}
+  .board .cards.mine{flex:1 1 0;min-width:0;margin:6px 0}
+  .seats,#evb{display:inline-flex;vertical-align:top;width:calc(50% - 12px);margin:4px 0}   /* abas e eventos lado a lado, para economizar altura */
+  #evb{display:inline-block;margin-left:8px}
+}
+
+/* zoom da carta em celular em pé: carta em cima, painel .zp embaixo, rolagem se não couber */
+@media (max-width:700px) and (orientation:portrait){
+  #zoom{flex-direction:column;justify-content:flex-start;align-items:center;gap:12px;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+  #zoom>:first-child{margin-top:auto}
+  #zoom>:last-child{margin-bottom:auto}
+  #zoom .card:not(.campo){height:auto;width:min(86vw,calc(66vh * 576 / 1032));width:min(86vw,calc(66dvh * 576 / 1032))}
+  #zoom .card.campo{width:min(92vw,720px)}
+  #zoom .zp{max-width:none;width:min(92vw,420px);margin:0;max-height:none}
+}
+
+/* ===== Menus iniciais (menu.js: Menu.tela main / local / online / novo / criar / achar / config) ===== */
+.menu .mb{display:block;width:100%;min-height:48px;margin:8px 0;font-size:1.05rem}   /* botões grandes de menu */
+.menu .mb.sec{background:var(--line);color:var(--ink)}                              /* Voltar */
+.menu .mb small{opacity:.8;font-weight:400}
+.menu .mavs{min-height:1.4em;margin:10px 0;font-weight:600}                          /* aviso: "Essa função encontra-se em implementação ainda" */
+.menu .sala{border:2px dashed var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--box)}
+.menu .cod{font-size:1.4rem;letter-spacing:.2em;font-weight:700}
+.menu .nmrow{display:flex;gap:6px;margin:4px 0}                                      /* linha: nome + humano/bot */
+.menu .nmrow .nm{flex:1;min-width:0;width:auto}
+.menu .nmrow .bt{flex:none;width:auto;min-height:44px}
+.menu .cfg input[type=number],.menu .cfg select,.menu #cod,.menu #nomeSala{display:block;width:100%}
+
+/* ===== Salas online (lobby.js: Menu.tela criar / achar / sala) ===== */
+.menu .lbj{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--box)}
+.menu .lbj b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu .lbj small{opacity:.8;flex:none}
+.menu .lbj.vazio{border-style:dashed;opacity:.9}
+.menu .lbj button{flex:none;min-height:40px}
+.menu .lbj .pt{flex:none;width:10px;height:10px;border-radius:50%;background:#999}
+.menu .lbj .pt.on{background:#3a9d4a}
+.menu #lbCtl input[type=number],.menu #lbCtl select{display:block;width:100%}
+
+/* ---------- 12. MESA (visão superior; mesa.js; só no online, na espera e na vez do bot) ----------
+   PALCO de proporção FIXA 2:1: tudo em cqw do palco, que escala por inteiro e fica centralizado em qualquer janela (abaixo de 640px de largura para de encolher e a tela rola).
+   O centro (.ms-compra) é um container próprio: cartas, textos e botões se medem pela altura que sobrar. No celular em pé a cena gira 90° (body.ms-gira). z-index 7: abaixo de #modal (8), .mx (9) e #zoom (30). */
+body.ms-on{overflow:hidden}
+.ms-cena{--ms-zona:#2b2d28;--ms-zt:#f1ede2;--ms-bd:#0d0d0d;--ms-vez:#e8a900;position:fixed;left:0;top:0;width:100vw;height:100vh;width:100dvw;height:100dvh;z-index:7;display:flex;overflow:auto;container-type:size;background:var(--bg);color:var(--ink)}
+body.ms-gira .ms-cena{width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100dvw) rotate(90deg)}
+.ms-cena *{box-sizing:border-box}
+.ms-palco{position:relative;margin:auto;flex:none;width:max(640px,min(100cqw,200cqh));aspect-ratio:2/1;container-type:size}
+.ms-mesa{position:absolute;inset:.8cqw;border:.4cqw solid var(--ms-bd);border-radius:1.6cqw;padding:.8cqw;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.8cqw;overflow:hidden}
+.ms-topo,.ms-base{display:flex;gap:.8cqw;justify-content:center;align-items:flex-start}
+.ms-base{align-items:flex-end}
+.ms-meio{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.8cqw;min-height:0}
+.ms-lado{display:flex;gap:.8cqw;min-height:0}.ms-esq{flex-direction:column-reverse}.ms-dir{flex-direction:column}
+.ms-zona{background:var(--ms-zona);color:var(--ms-zt);border:.25cqw solid var(--ms-bd);border-radius:.8cqw;padding:.45cqw .6cqw;font-size:1.2cqw;min-width:0;overflow:hidden;cursor:pointer}
+.ms-zona b{display:block;font-size:1.3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-zona.vez{outline:.4cqw solid var(--ms-vez);outline-offset:-.1cqw}
+.ms-zona.ms-out{opacity:.45}.ms-eli{margin-top:.5cqw;font-size:1.1cqw;opacity:.8}
+.ms-topo .ms-zona,.ms-base .ms-zona{width:var(--zw);max-height:13cqw}
+.ms-lado .ms-zona{width:var(--sw);flex:1 1 0;min-height:0}
+.ms-lin{display:flex;gap:.5cqw;align-items:flex-start;margin-top:.35cqw}
+.ms-mao{display:flex;flex-direction:column;align-items:center;gap:.2cqw;flex:none}.ms-mao small{font-size:1cqw}
+.ms-mcs{display:flex;flex-direction:column;gap:.18cqw;align-items:center}
+.ms-mc{display:block;width:2.4cqw;height:.5cqw;border:.1cqw solid #fff;border-radius:.2cqw}
+.ms-mao.art .ms-mcs{flex-direction:row;padding-left:.9cqw}
+.ms-mao.art .ms-mc{width:1.7cqw;height:auto;aspect-ratio:576/1032;margin-left:-.9cqw;border-width:.12cqw;border-radius:.25cqw}
+.ms-fts{display:flex;flex-wrap:wrap;gap:.35cqw;min-width:0}
+.ms-ft{min-width:3cqw;min-height:3cqw;padding:.15cqw .25cqw;background:#6a4c93;color:#fff;border-radius:.45cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:1.25cqw;line-height:1.1}
+.ms-ft{max-width:7cqw}.ms-ft small{font-size:.8cqw;font-weight:600;opacity:.9;max-width:6.2cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ms-ft.ms-sum{font-size:1.1cqw;min-width:0;padding:.3cqw .5cqw;max-width:100%}.ms-ft.cheio{background:#8a5a2b}.ms-ft.ms-mais{background:#555}
+.ms-din{margin-top:.25cqw;font-size:1.15cqw}.ms-est{margin-top:.15cqw;font-size:.95cqw;opacity:.85}
+.ms-canto{display:flex;gap:.6cqw;align-items:flex-end}
+.ms-baralho{height:7cqw;aspect-ratio:576/1032;color:#fff;border:.22cqw solid #fff;border-radius:.45cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:1.6cqw;box-shadow:.25cqw .25cqw 0 rgba(0,0,0,.35);text-shadow:0 0 .4cqw #000;flex:none}
+.ms-baralho.h{height:auto;width:7.5cqw;aspect-ratio:1248/832}
+.ms-baralho small{font-size:1cqw;font-weight:600}
+.ms-centro{display:flex;align-items:center;justify-content:center;gap:1cqw;min-height:0;min-width:0}
+.ms-compra{flex:1 1 0;min-width:0;max-width:62cqw;align-self:stretch;margin:.3cqw 0;background:rgba(255,255,255,.13);border:.22cqw dashed #fff;border-radius:1cqw;color:#fff;container-type:size;overflow:hidden}
+.ms-ci{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2.5cqh;padding:3cqh 2.5cqw;text-align:center;min-width:0}
+.ms-topc{display:flex;flex-direction:column;gap:1cqh}
+.ms-st{font-size:min(8cqh,2.3cqw);line-height:1.15}.ms-t{font-size:min(7cqh,2cqw);opacity:.9;line-height:1.1}
+.ms-fila{display:flex;gap:3cqw;justify-content:center;align-items:center;min-height:0;min-width:0;container-type:size}
+.ms-cp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqh;height:100%;min-width:0}
+.ms-cp .card{flex:none;width:min(calc((100cqw - (var(--nc,3) - 1) * 3cqw) / var(--nc,3)),calc((100cqh - 20cqh) * var(--rc,1.5)));height:auto;aspect-ratio:var(--ratio-campo);margin:0;padding:.3cqw;font-size:min(7cqh,2cqw);cursor:zoom-in}
+.ms-cp b{font-size:min(14cqh,4.4cqw);line-height:1}
+.ms-ev{background:#fff;color:#222;border:.25cqw solid var(--ms-bd);border-radius:.6cqw;padding:.3cqw .6cqw;font-size:1.15cqw;max-width:10cqw}
+.ms-barra{display:flex;flex-wrap:wrap;gap:.5cqh .5cqw;justify-content:center}
+.ms-cena button{font-size:1.4cqw;margin:0;padding:.45cqw .9cqw;background:#fff;color:#222;border:.2cqw solid var(--ms-bd);border-radius:.7cqw;touch-action:manipulation}
+.ms-compra button{font-size:min(10cqh,2.5cqw);padding:min(2cqh,.7cqw) min(3.5cqh,1.1cqw)}
+.ms-painel{position:absolute;z-index:4;right:1.5cqw;top:1.5cqw;width:34cqw;max-height:46cqw;overflow:auto;background:var(--ms-zona);color:var(--ms-zt);border:.25cqw solid var(--ms-bd);border-radius:1.1cqw;padding:1cqw;font-size:1.4cqw}
+.ms-painel div{margin:.35cqw 0}.ms-painel b{display:block;margin-top:.5cqw}.ms-ph{display:flex;justify-content:space-between;align-items:center}.ms-ph b{margin:0}
+.ms-log{font-size:1.2cqw;opacity:.9}
