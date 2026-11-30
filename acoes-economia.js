@@ -1,5 +1,5 @@
 // ===== FICHA TÉCNICA =====
-// acoes-economia.js: (comprar campo agora é da SUA loja, p.loja; A.trava(i) trava/destrava um campo dela) (recusas via recusa(): devolvem false e dizem o motivo) Ações de dinheiro com o Governo: comprar campo (com Incentivo Fiscal), pegar empréstimo, pagar dívida, comprar carta extra, vender recursos ao Governo e comprar na Feira Regional. A.sell(k, qtd) e A.buyFeira(k, qtd) aceitam a quantidade como parâmetro opcional (o bot usa); sem ela, funcionam como sempre (vende tudo / lê o campo da tela).
+// acoes-economia.js: (vender ao Governo e comprar na Feira vão para o registro PRIVADO, logP) (comprar campo agora é da SUA loja, p.loja; A.trava(i) trava/destrava um campo dela) (recusas via recusa(): devolvem false e dizem o motivo) Ações de dinheiro com o Governo: comprar campo (com Incentivo Fiscal), pegar empréstimo, pagar dívida, comprar carta extra, vender recursos ao Governo e comprar na Feira Regional. A.sell(k, qtd) e A.buyFeira(k, qtd) aceitam a quantidade como parâmetro opcional (o bot usa); sem ela, funcionam como sempre (vende tudo / lê o campo da tela).
 // ========================
 
 Object.assign(A, {
@@ -24,8 +24,8 @@ Object.assign(A, {
     if (!(q > 0)) return recusa(mx ? 'Informe uma quantidade' : 'Você não pode comprar mais ' + CROPS[k] + ' na Feira (limite, estoque ou moedas)');
     if (q > mx) return recusa(mx ? `Você só pode comprar ${mx} de ${CROPS[k]}` : 'Você não pode comprar mais ' + CROPS[k] + ' na Feira (limite, estoque ou moedas)');
     const t = q * e.c.preco, i = S.players.indexOf(p); p.coins -= t; S.gov += t; p.res[k] = (p.res[k] || 0) + q; e.stock[k] -= q;
-    (e.bought = e.bought || {})[i] = e.bought[i] || {}; e.bought[i][k] = feiraComprado(e, p, k) + q; log(`${p.n} comprou ${q} ${CROPS[k]} na Feira Regional (-${t})`); after(); },
+    (e.bought = e.bought || {})[i] = e.bought[i] || {}; e.bought[i][k] = feiraComprado(e, p, k) + q; logP(p, `${p.n} comprou ${q} ${CROPS[k]} na Feira Regional (-${t})`); after(); },
   sell(k, qtd) { const p = cur(), pr = govPreco(k), u = Math.min(qtd === undefined ? Infinity : Math.floor(qtd), p.res[k] || 0, Math.floor(S.gov / pr)); // venda provisória ao Governo
     if (!u) return recusa(p.res[k] ? 'O governo está sem moedas' : 'Sem estoque');
-    S.gov -= u * pr; p.coins += u * pr; p.res[k] -= u; p.st.inc += u * pr; log(`${p.n} vendeu ${u} ${CROPS[k]} (+${u * pr})`); after(); },
+    S.gov -= u * pr; p.coins += u * pr; p.res[k] -= u; p.st.inc += u * pr; logP(p, `${p.n} vendeu ${u} ${CROPS[k]} (+${u * pr})`); after(); },
 });

@@ -1,5 +1,5 @@
 // ===== FICHA TÉCNICA =====
-// acoes-turno.js: Resultado das ações (recusa, exec e A.tentar: devolvem { ok, msg } sem alert) e ações do fluxo da partida: novo jogo (A.new lê o menu da tela, ou recebe { nomes, bots, first } como parâmetro; com `online: true` ignora Configurações/Dev, Fase 7; cada jogador pode ser humano ou bot; os campos Dev vêm da tela ou de Menu.cfg, a tela Configurações), continuar, sair (volta ao menu principal), abrir janelas (UI.modal), espiar (S.peekPend / S.peek), iniciar o turno (produção, manutenção, evento individual, cartas), abrir janelas, espiar, ver jogador e encerrar o turno.
+// acoes-turno.js: (produção, manutenção e evento individual de humanos vão para o registro PRIVADO, logP; a conta de cada plantio é prodPlot, em consultas.js) Resultado das ações (recusa, exec e A.tentar: devolvem { ok, msg } sem alert) e ações do fluxo da partida: novo jogo (A.new lê o menu da tela, ou recebe { nomes, bots, first } como parâmetro; com `online: true` ignora Configurações/Dev, Fase 7; cada jogador pode ser humano ou bot; os campos Dev vêm da tela ou de Menu.cfg, a tela Configurações), continuar, sair (volta ao menu principal), abrir janelas (UI.modal), espiar (S.peekPend / S.peek), iniciar o turno (produção, manutenção, evento individual, cartas), abrir janelas, espiar, ver jogador e encerrar o turno.
 // ========================
 
 function after() { render(); } // a vitória só é decidida no fim da rodada (A.end)
@@ -39,11 +39,10 @@ const A = {
     const p = cur(); p.turns++; p.compras = 0;
     p.res = p.res || {};
     p.fields.forEach(f => f.plots.forEach(x => { // cada carta plantada produz do recurso (multiplicadores, noite, Greve/Praga/Tempestade) e cobra a manutenção (Isenção/Incentivo Fiscal)
-      const bl = prodBloqueada(x), mn = manutOf(x),
-        q = bl ? 0 : Math.round(NV(x.c).producao * S.ev.reduce((a, e) => a * (e.c.mult || 1), 1) * (isNight(p, f) ? REG.noturnoPct / 100 : 1));
+      const { bl, mn, q } = prodPlot(p, f, x);
       p.res[x.c.crop] = (p.res[x.c.crop] || 0) + q; p.st.hc[x.c.crop]++; p.st.pu = p.st.pu || {}; p.st.pu[x.c.crop] = (p.st.pu[x.c.crop] || 0) + q; p.coins -= mn; S.gov += mn;
-      log(`${p.n}: ${CROPS[x.c.crop]} +${q}${bl ? ' (sem produzir por evento)' : ''} (manutenção -${mn})`); }));
-    if (S.round % REG.eventoIndividualCada == 0) { const e = p.ind = pull('individual'); p.coins += e.coins; log(`${p.n}: ${nm(e)}`);
+      logP(p, `${p.n}: ${CROPS[x.c.crop]} +${q}${bl ? ' (sem produzir por evento)' : ''} (manutenção -${mn})`); }));
+    if (S.round % REG.eventoIndividualCada == 0) { const e = p.ind = pull('individual'); p.coins += e.coins; if (p.bot) log(`${p.n}: ${nm(e)}`); else logP(p, `${p.n}: ${nm(e)}`);
       if (e.night) p.nightUntil = S.round + (e.dur || 1) - 1;
       if (e.reveal == 'self') p.pubUntil = S.round + (e.dur || 1) - 1;
       if (e.reveal == 'peek') S.peekPend = S.order[S.t]; }

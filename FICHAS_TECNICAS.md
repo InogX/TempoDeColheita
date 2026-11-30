@@ -234,3 +234,10 @@ Regras de detalhe: o Auxílio só sai da rodada 10 em diante, uma vez por jogo e
 | Duração da animação de melhoria | zoom.js (UPGRADE_MS) e style.css (2s nas animações) |
 | Ferramentas de teste | dev.js |
 | Testes automáticos | qa.html |
+
+## Registro privado e resumo por turno (Fase 15)
+- **Registro (S.log) só tem linhas PÚBLICAS** (texto). Tudo que revela informação escondida vai para `S.logP = [{ i, t, s }]` (consultas.js: `logP(p, texto)`) e só o dono lê: **produção e manutenção do início do turno, plantar, evoluir, vender ao Governo, comprar na Feira e o evento individual de HUMANO** (o de bot continua público, decisão da Fase 7). Linhas privadas de um bot não aparecem para ninguém.
+- `logDe(i)` (consultas.js) devolve as 6 últimas linhas que o jogador `i` pode ler (públicas + as dele, na ordem: `S.logS` e `S.lseq` numeram). Tela, mesa e `viewFor(i)` usam `logDe`; `S.logP`/`S.logS` **nunca** vão na visão. Saves antigos (sem essas listas) funcionam; código que ainda lê `S.log` direto (ex.: `bot.js`) só enxerga as linhas públicas, nunca vaza.
+- **Resumo por turno:** `prodPlot(p, f, x)` (consultas.js) é a conta de UM plantio no início do turno e é usada por `A.go` e por `fluxoTurno(p)`; `fluxoHTML(p)` (pecas-tela.js) desenha "símbolo +qtd/turno" por recurso que o jogador produz e, por último, "moeda -manutenção/turno", **já com os eventos ativos agora**. Aparece no HUD (tela.js, `.fx`) e na SUA zona da mesa (mesa.js). Só do próprio jogador.
+- **Janela do Objetivo:** `.box.obj` + `.card.objcard` (style.css, bloco 13): carta centralizada, letra maior, janela do mesmo tamanho.
+- **Teste:** `teste_registro.js` (30 conferências): privacidade do registro (turno, plantar, evoluir, vender, Feira, evento individual humano/bot, Mercado público, limites, saves antigos) e o resumo = o que `A.go` realmente rende/cobra (sem eventos, Chuva, Greve, Isenção, Incentivo, Tempestade, Praga). Precisa ser incluído no `rodar_todos.js`.

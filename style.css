@@ -314,3 +314,18 @@ body.ms-gira .ms-cena{width:100dvh;height:100dvw;transform-origin:0 0;transform:
 .ms-painel{position:absolute;z-index:4;right:1.5cqw;top:1.5cqw;width:34cqw;max-height:46cqw;overflow:auto;background:var(--ms-zona);color:var(--ms-zt);border:.25cqw solid var(--ms-bd);border-radius:1.1cqw;padding:1cqw;font-size:1.4cqw}
 .ms-painel div{margin:.35cqw 0}.ms-painel b{display:block;margin-top:.5cqw}.ms-ph{display:flex;justify-content:space-between;align-items:center}.ms-ph b{margin:0}
 .ms-log{font-size:1.2cqw;opacity:.9}
+
+/* ---------- 13. JANELA DO OBJETIVO e RESUMO POR TURNO ---------- */
+#modal .box.obj{text-align:center}                      /* janela do Objetivo: tudo centralizado */
+@media (min-width:701px) and (min-height:521px){#modal .box.obj{width:min(380px,92vw)}}   /* PC: janela estreita (no celular a janela já é tela cheia) */
+.card.objcard{width:min(300px,78vw);margin:12px auto;padding:18px 16px;cursor:default}
+.card.objcard:not(.sp){aspect-ratio:auto;min-height:200px;justify-content:center;align-items:center;text-align:center}   /* carta só de texto: sem altura de carta vertical vazia */
+.card.objcard b{font-size:1.5rem;line-height:1.2;margin-bottom:10px}
+.card.objcard small{font-size:1.25rem;line-height:1.4;opacity:1}
+.card.objcard.sp{width:auto;height:min(68vh,520px);padding:0}   /* carta com arte (o texto já vem na imagem): só maior, mantendo a proporção */
+#hud .fx{flex:0 0 100%;grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;padding-top:3px;border-top:1px solid var(--line);font-size:.85rem}   /* resumo: recurso +qtd/turno ... moeda -manutenção/turno */
+#hud .fx span,.ms-zona .fx span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.fx .z{opacity:.5}                                      /* recurso que não rende agora (evento) */
+.ms-zona .fx{display:flex;flex-wrap:wrap;gap:.1cqw .7cqw;margin-top:.15cqw;font-size:.95cqw}
+.ms-zona .fx .dot.ic{width:1.3cqw;height:1.3cqw}
+@media (max-height:520px){#hud .fx{flex:0 0 auto;border-top:0;padding-top:0}}   /* celular deitado: a barra não quebra em duas linhas */

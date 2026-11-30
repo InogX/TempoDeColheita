@@ -1,5 +1,5 @@
 // ===== FICHA TÉCNICA =====
-// mesa.js: MESA (visão superior, etapa M2). Só no ONLINE e só quando você NÃO está jogando (tela de espera e vez de um bot): no lugar do texto "X está jogando…" mostra a mesa: uma zona por jogador em volta, VOCÊ sempre embaixo (assento 1, à esquerda), os assentos em ordem de turno no sentido horário; no centro a SUA loja de campos (só você vê), os baralhos e a barra de botões. Um só nome global: Mesa.
+// mesa.js: (registro = logDe(); a SUA zona mostra o resumo fluxoHTML) MESA (visão superior, etapa M2). Só no ONLINE e só quando você NÃO está jogando (tela de espera e vez de um bot): no lugar do texto "X está jogando…" mostra a mesa: uma zona por jogador em volta, VOCÊ sempre embaixo (assento 1, à esquerda), os assentos em ordem de turno no sentido horário; no centro a SUA loja de campos (só você vê), os baralhos e a barra de botões. Um só nome global: Mesa.
 // Protótipo aprovado: "Mesa — protótipo v2 (2 a 10 jogadores)". Layout por nº de jogadores em `Mesa.L` ([base, esquerda, topo, direita] = assentos em cada lado). PALCO de proporção FIXA 2:1 (`.ms-palco`): tudo é medido em `cqw` do palco, que escala por inteiro e fica centralizado (faixas nas sobras) em qualquer janela; abaixo de 640 px de largura ele para de encolher e a tela rola. O CENTRO (`.ms-compra`) é um container próprio e se adapta à altura que sobrar. A cena toda gira 90° no celular em pé (opção ⚙ para desligar).
 // Informação: a mesa NÃO cria regra de informação. Para cada jogador mostra só o que `sees()` permite (moedas, dívida, estoque e o que está plantado só se você pode ver) mais os NÚMEROS públicos da visão: cartas na mão (nMao), vagas usadas de cada campo (usados) e cartas em cada baralho (dkN). Nada de HTML vindo da rede sem escapar.
 // Arte: ASSETS.mesa (editor.html, seção Mesa): fundo (proporção 2:1, ex.: 1900×950), cor do fundo, verso das cartas na mão e verso/cor de cada baralho (recursos e eventos: 576×1032 vertical; campos: 1248×832 horizontal, igual às cartas de campo). Sem imagem usa a cor; sem ASSETS.mesa usa os padrões de Mesa.DEF.
@@ -69,14 +69,14 @@ const Mesa = (() => {
       const din = vis && q.coins != null ? `<div class="ms-din">💰 ${q.coins}${q.debt ? ' · dív. ' + q.debt : ''}</div>` : '';
       const est = vis && q.res ? K.filter(k => (q.res[k] || 0) > 0).map(k => esc(CROPS[k].slice(0, 2)) + ' ' + q.res[k]).join(' · ') : '';
       return `<div class="ms-zona${vez ? ' vez' : ''}${eh ? ' ms-eu' : ''}" data-i="${i}" onclick="A.view(${i})"><b>${nome}</b>
-        <div class="ms-lin">${M.mao(cnt, resumo)}<div class="ms-fts">${tiles || '<small>sem campos</small>'}</div></div>${din}${est ? `<div class="ms-est">${est}</div>` : ''}</div>`; },
+        <div class="ms-lin">${M.mao(cnt, resumo)}<div class="ms-fts">${tiles || '<small>sem campos</small>'}</div></div>${din}${est ? `<div class="ms-est">${est}</div>` : ''}${eh ? fluxoHTML(q) : ''}</div>`; },
 
     painelHTML(vez, p) {
       if (M.painel === 'reg') { const ie = vez.bot ? vez : p;
         return `<div class="ms-ph"><b>📜 Registro</b><button onclick="Mesa.alterna(null)" aria-label="Fechar">✕</button></div>
           <b>Evento Geral Ativo</b>${S.ev.map(e => `<div>${esc(nm(e.c))}: ${evDesc(e)} (${e.left} rod.)</div>`).join('') || '<div>—</div>'}
           <b>Evento Individual Ativo${vez.bot ? ' (' + esc(vez.n) + ')' : ''}</b><div>${!S.hide && ie.ind ? esc(nm(ie.ind)) + ': ' + desc(ie.ind) : '—'}</div>
-          <b>Registro</b><div class="ms-log">${S.log.map(esc).join('<br>')}</div>`; }
+          <b>Registro</b><div class="ms-log">${logDe().map(esc).join('<br>')}</div>`; }
       if (M.painel === 'cfg') return `<div class="ms-ph"><b>⚙ Mesa</b><button onclick="Mesa.alterna(null)" aria-label="Fechar">✕</button></div>
           <p><button onclick="Mesa.opcao('gira')">Girar a mesa no celular em pé: ${M.giraOn() ? 'sim' : 'não'}</button></p>
           <p><button onclick="Mesa.opcao('mesa')">Usar a tela simples (sem mesa)</button></p><small>Só vale neste aparelho.</small>`;

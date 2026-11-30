@@ -1,5 +1,5 @@
 // ===== FICHA TÉCNICA =====
-// janelas.js: ("Ver jogador" mostra sempre as vagas livres/total dos campos e quantas cartas há na mão de qualquer jogador (números públicos); a SUA mão aparece só para você) (Governo, Objetivo, Espiar e Ver jogador mostram o jogador DESTE aparelho, me(); no jogo local é a mesma pessoa de cur(). ONLINE (Fase 8): o Mercado atua sempre pelo jogador deste aparelho (sem "atuar como"), os botões que só valem na vez (Governo) ficam desativados fora dela e o painel Dev não existe) Monta as janelas (modais): Governo, Mercado, Objetivo secreto, Espiar, Ver jogador e painel Dev. Os botões de jogo (espiar, empréstimo, vender, Feira, Mercado) chamam Cmd.* (comandos.js); abrir/fechar janelas e "atuar como" são interface (A.modal, A.act).
+// janelas.js: (a janela do Objetivo usa .box.obj e a carta .objcard: letras maiores e centralizada) ("Ver jogador" mostra sempre as vagas livres/total dos campos e quantas cartas há na mão de qualquer jogador (números públicos); a SUA mão aparece só para você) (Governo, Objetivo, Espiar e Ver jogador mostram o jogador DESTE aparelho, me(); no jogo local é a mesma pessoa de cur(). ONLINE (Fase 8): o Mercado atua sempre pelo jogador deste aparelho (sem "atuar como"), os botões que só valem na vez (Governo) ficam desativados fora dela e o painel Dev não existe) Monta as janelas (modais): Governo, Mercado, Objetivo secreto, Espiar, Ver jogador e painel Dev. Os botões de jogo (espiar, empréstimo, vender, Feira, Mercado) chamam Cmd.* (comandos.js); abrir/fechar janelas e "atuar como" são interface (A.modal, A.act).
 // (Celular: o botão redondo ✕ (.mx) fica no fim do HTML para não mudar a ordem dos botões; o CSS o fixa no canto da tela.)
 // ========================
 
@@ -8,7 +8,7 @@ function modal() {
   const online = !!(window.Online && Online.ativo), pode = !online || (S.order[S.t] === eu() && !S.hide), dis = pode ? '' : ' disabled'; // pode = é a minha vez (no jogo local é sempre true)
   if (S.modal == 'dev' && online) { UI.modal = null; return ''; } // online não tem painel Dev
   if (S.modal == 'peek') h = `<h3>👁 Escolha quem espiar</h3>${alive().filter(q => q != me()).map(q => `<button onclick="Cmd.peek(${S.players.indexOf(q)})">${q.n}</button>`).join('')}`;
-  else if (S.modal == 'obj') h = `<h3>🎯 Seu objetivo (secreto)</h3>${cardHTML(me().obj)}`;
+  else if (S.modal == 'obj') h = `<h3>🎯 Seu objetivo (secreto)</h3>${cardHTML(me().obj, '', false, '', 'objcard')}`;
   else if (S.modal == 'view') { const q = S.players[S.viewing], v = sees(me(), q), plantados = q.fields.flatMap(f => f.plots.map(x => x.c));
     if (S.viewRes && v) h = `<h3>${q.n} — recursos plantados</h3><div class="gal">${plantados.map(c => cardHTML(c)).join('') || 'Nenhum plantio'}</div><br><button onclick="S.viewRes=false;render()">Voltar às fazendas</button>`;
     else h = `<h3>${q.n}</h3>${v ? infoHTML(q) : '<small>🔒 Moedas, dívida e estoque ocultos</small>'}<br><small>Cartas na mão: ${nMao(q)}</small>
@@ -51,6 +51,6 @@ function modal() {
     <section><h4>Lançar oferta de carta (${a.n})</h4><b>Terrenos</b><div class="mkc">${a.fields.map(f => lancar('field', f.c)).join('') || 'Sem terrenos'}</div>
       <br><b>Recursos</b><div class="mkc">${a.hand.map(c => lancar('hand', c)).join('') || 'Sem cartas'}</div></section></div>`;
   }
-  return `<div id="modal"><div class="box${S.modal == 'mkt' ? ' wide' : ''}">${h}<br><br><button onclick="A.modal(null)">Fechar</button><div class="mx" role="button" aria-label="Fechar" onclick="A.modal(null)">✕</div></div></div>`;
+  return `<div id="modal"><div class="box${S.modal == 'mkt' ? ' wide' : ''}${S.modal == 'obj' ? ' obj' : ''}">${h}<br><br><button onclick="A.modal(null)">Fechar</button><div class="mx" role="button" aria-label="Fechar" onclick="A.modal(null)">✕</div></div></div>`;
 }
 
