@@ -1,8 +1,8 @@
 # Tempo de Colheita — Planos pendentes
 
-**Situação:** o online está **finalizado (Fases 0 a 11), pendente testes do dono**. Este arquivo lista (1) o que falta **testar** e (2) o que falta **desenvolver**, com a complexidade de cada coisa, para decidirmos o que faz sentido começar.
+**Situação (30/11/2026):** o online está **finalizado (Fases 0 a 11)**, com Chat (12), Loja por jogador (13), Mesa M1 e M2 (14) e a **Fase 15** (registro privado, resumo por turno, janela do Objetivo), tudo **aprovado pelo dono no PC, no Android e no iPhone**. A **segurança (Sessão 1) está resolvida**. A bateria de testes em Node está **toda verde** (13 execuções, rodadas pelo painel de testes). Pendente: um bug da mesa girada, o extrato e as decisões da seção 2. A partida longa (Sessão 2) virou **opcional**: o que decidia algo já foi resolvido.
 
-**Como usar numa conversa nova:** envie este arquivo + `PLANO_MOBILE_BOT_ONLINE (finalizado - pendente testes).md` + `FICHAS_TECNICAS.md` + os arquivos que o item pede (ver a **seção 5**, com a lista por item). Uma etapa por conversa.
+**Como usar numa conversa nova:** envie este arquivo + `FICHAS_TECNICAS.md` (a versão **atualizada**, com a seção da Fase 15) + `PLANO_MOBILE_BOT_ONLINE (finalizado - pendente testes).md` + os arquivos que o item pede (ver a **seção 5**). Uma etapa por conversa.
 
 **Escala de complexidade** (estimativa minha; onde eu ainda não vi os arquivos, está dito):
 - **Baixa:** uma conversa curta, poucos arquivos, poucas decisões.
@@ -11,123 +11,153 @@
 
 ---
 
-## 1. Testes pendentes (tudo com o dono), por prioridade
+## 1. Testes e bugs
 
-### Sessão 1 — só no PC, ~15 min — **antes de divulgar para desconhecidos** (prioridade 1: segurança)
-- [ ] **Rules Playground:** as 17 simulações do Bloco 1b do `ROTEIRO_FASE10.md` (quem lê/grava o quê). É a prova de verdade das regras; só foram testadas no meu interpretador simplificado.
-- [ ] **Restringir a chave de API ao domínio** (`PUBLICACAO_FASE11.md`, seção 2.2) e testar em aba anônima (criar sala e entrar com outro aparelho). Se quebrar o login, desfaça a restrição.
-- [ ] Conferir: regras publicadas **fora do modo de teste**, **Enforce HTTPS** ligado no GitHub Pages, nada de Blaze/Upgrade (seções 2.3 a 2.5).
+### Já confirmado pelo dono (não precisa repetir)
+- [x] **Sessão 1 (segurança):** Rules Playground (17 simulações), restrição da chave de API ao domínio, regras fora do modo de teste, Enforce HTTPS e nada de Blaze/Upgrade. Dono: "tudo resolvido".
+- [x] **Fase 15 no PC e nos celulares:** janela do Objetivo (centralizada, letra maior), resumo por turno ("recurso +X/turno … moeda -Y/turno") e registro sem a informação sigilosa dos outros (o que plantou e o que gerou no turno).
+- [x] **Aviso de versão antiga:** um celular com versão desatualizada mostra o aviso para dar F5.
+- [x] **Partida real:** 3 humanos + 1 bot, em PC, Android e iOS. Chat, zoom das cartas, mesa e botões funcionam em todos; jogaram tranquilamente.
+- [x] **Espiar** (evento individual) e **Tudo à vista** (evento geral) funcionam.
+- [x] **Chat nos celulares:** iPhone, Android e PC conseguem digitar normalmente.
 
-### Sessão 2 — **uma partida longa só**, com tudo dentro (prioridade 2)
-Junta num mesmo jogo: partida longa, consumo, sala lotada e as pendências menores. Pode ser dividida em duas conversas de jogo (2A: rodadas 1 a 7; 2B: segue até 20+).
+### Bug aberto (prioridade 1: rápido)
+- [ ] **Mesa girada no celular:** com a opção "Girar a mesa no celular em pé" (⚙) ligada, a mesa fica deitada normalmente; **se o celular for virado, a tela "desconfigura" e fica como se estivesse com zoom**. Falta: reproduzir (aparelho, navegador, em qual orientação começou), e o dono mandar um print. **Hipótese minha, não verificada:** a mesa gira por CSS quando a tela está em pé; ao virar o aparelho o jogo redesenha, mas as medidas do palco (`cqw`/`vw`/`vh`) podem ficar as do estado anterior. *Complexidade: baixa a média.* **Por enquanto:** ⚙ → desligar a rotação. Arquivos: `mesa.js`, `style.css`, `tela.js`.
+
+### Sessão 2: uma partida longa — ✅ **resolvida na prática; o que sobra é opcional**
+Junta num mesmo jogo: partida longa, consumo, sala lotada e as pendências menores. Pode ser dividida em duas conversas de jogo (2A: rodadas 1 a 7; 2B: segue até 20+). **Situação (30/11/2026):** os itens que decidiam algo estão resolvidos (marcados abaixo, com a origem de cada um). Sobram só o zoom do iPhone nos campos de número (a confirmar) e a partida longa em si (20+ rodadas, 8 vagas), que passou a ser opcional.
 
 **Montagem:** sala de **8 vagas**. Se tiver 5 aparelhos, use 5 humanos + 3 bots (os bots contam como vaga; é o mais perto de "sala lotada" que dá sem 8 aparelhos). Um dos aparelhos deve ser o **iPhone**, outro o **Android** e o anfitrião no **PC**. Jogue **20 rodadas ou mais**.
 
 **Antes de começar:** anote *Download* e *Armazenamento* na aba **Uso** (Realtime Database).
 
 **Durante a partida (nesta ordem; aproveite o jogo normal, não precisa parar tudo):**
-1. **Rodada 1 a 3 — pendências de jogada (convidado):**
-   - [ ] **Toque duplo:** na sua vez, dois toques rápidos em "Comprar campo" → compra **uma** só.
-   - [ ] **Recusa que só o anfitrião sabe:** Mercado › vender **mais** do que tem → aparece o motivo, nada muda. Depois tente comprar uma oferta mais cara que suas moedas → "Moedas insuficientes".
-   - [ ] **Melhorar plantio como convidado:** quando tiver recursos, abra o campo › Melhorar. A animação só toca **depois** da resposta; se recusar, o campo reabre com o aviso.
-2. **Qualquer rodada — Mercado e teclado (celular e iPhone):**
-   - [ ] Fora da sua vez, abra o Mercado, digite quantidade e preço, e **espere o outro jogar**: o texto não some, a janela não volta ao topo, o teclado não fecha. Repita com o Mercado aberto na vez do bot.
-   - [ ] **iPhone:** ao tocar nos campos de número, a página **não dá zoom** estranho. (Se der, me avise: é um caso comum do Safari, correção pequena.)
+1. **Rodada 1 a 3: pendências de jogada (convidado):**
+   - [x] **Toque duplo:** compra **um** só e mostra um aviso no segundo toque enquanto carrega (confirmado pelo dono em 30/11).
+   - [x] **Recusa que só o anfitrião sabe:** as recusas do Mercado funcionam (confirmado).
+   - [x] **Melhorar plantio como convidado:** funciona sem problemas (confirmado).
+2. **Qualquer rodada: Mercado e teclado (celular e iPhone):**
+   - [x] Fora da sua vez, abra o Mercado, digite quantidade e preço, e **espere o outro jogar**: o texto não some, a janela não volta ao topo, o teclado não fecha. Repita com o Mercado aberto na vez do bot. *(O chat já foi confirmado; falta confirmar especificamente o Mercado.)* *(confirmado em 30/11 no PC e no celular: a janela não fecha, o texto fica e o jogador consegue ofertar na vez dos outros, como deve ser)*
+   - [ ] **iPhone:** ao tocar nos campos de número do Mercado, a página **não dá zoom** estranho. (Se der, me avise: é um caso comum do Safari, correção pequena.) *(ainda não confirmado este ponto específico do iPhone)*
 3. **Quando sair:**
-   - [ ] **Espiar:** se o seu evento individual for "espiar", só você vê "Escolha quem espiar"; depois vê o espiado e isso some no fim do turno. *Se não sair em 20 rodadas, marque "não saiu".*
-4. **Perto da rodada 10:** anote a aba **Uso** (consumo parcial).
-5. **Meio da partida — outro navegador/aparelho:**
-   - [ ] Um convidado sai (ou fecha o navegador) e tenta voltar pelo código **em outro navegador**. Esperado: como o login anônimo fica guardado no navegador, **não volta à partida em andamento** (um bot assumiu a vaga). Anote a mensagem que aparecer.
+   - [x] **Espiar:** confirmado (só quem tem o evento vê a escolha; o espiado some no fim do turno).
+4. **Perto da rodada 10:**
+   - [x] Anote a aba **Uso** (consumo parcial). **Dispensado (30/11):** o total do mês é a soma de todos os dias, então nenhum dia passou de 12,05 MB (cerca de 3,3% do limite de 360 MB/dia); uma leitura parcial não muda nenhuma decisão.
+5. **Meio da partida: outro navegador/aparelho:**
+   - [x] Um convidado sai (ou fecha o navegador) e tenta voltar pelo código **em outro navegador**. Esperado: como o login anônimo fica guardado no navegador, **não volta à partida em andamento** (um bot assumiu a vaga). Anote a mensagem que aparecer. *(resultado: a mensagem foi "a partida já começou" e ele não voltou, como esperado)*
 6. **Ao final (partida acabando):**
-   - [ ] Aba **Uso** de novo. Anote: rodadas jogadas, aparelhos humanos, duração, download total. **(Depois − Antes) ÷ rodadas = download por rodada**; ÷ nº de convidados = por jogador.
-   - [ ] **Armazenamento volta a quase zero** (a sala é apagada ao sair) e a sala sumiu do console.
-   - [ ] Nenhuma mensagem "sem permissão" durante a partida.
+   - [x] Aba **Uso** de novo. Anote: rodadas jogadas, aparelhos humanos, duração, download total. **(Depois − Antes) ÷ rodadas = download por rodada**; ÷ nº de convidados = por jogador. *(resolvido indiretamente: o que importava era saber se estamos longe dos limites, e o total do mês responde. O número por rodada se mede depois do extrato, se for útil.)*
+   - [x] **Armazenamento volta a quase zero** (a sala é apagada ao sair) e a sala sumiu do console. *(confirmado: o armazenamento está em KB e só a sala viva aparece no console)*
+   - [x] Nenhuma mensagem "sem permissão" durante a partida. *(confirmado: nunca apareceu)*
 7. **Depois de sair (2 min):**
-   - [ ] **Limpeza de salas:** crie e feche 2 salas de teste e crie uma terceira. No console só devem sobrar as salas vivas.
+   - [x] **Limpeza de salas:** crie e feche 2 salas de teste e crie uma terceira. No console só devem sobrar as salas vivas. *(confirmado pelo dono: já feito várias vezes e só a sala aberta aparece)*
 
-**Já medido (para comparar):** sala de 5 aparelhos, 7 rodadas = 4,41 MB de download (≈ 630 KB por rodada na sala toda); armazenamento 11,27 KB. Com 360 MB/dia, cabem dezenas de partidas assim.
+**Já medido (para comparar):**
+- Sala de 5 aparelhos, 7 rodadas = 4,41 MB de download (≈ 630 KB por rodada na sala toda); armazenamento 11,27 KB.
+- Firebase em 30/11/2026 (mês de novembro): **12,05 MB de download no total**, armazenamento atual 24,6 KB, **pico de 3 conexões** (limite 100) e **carga de pico 1%**. Regras: 3,3 mil permissões e **4 negações no mês, todas por volta do dia 4**; nenhuma na última partida.
+- Com 360 MB/dia, cabem dezenas de partidas assim. Como o total do mês (12,05 MB) é a soma de todos os dias, **nenhum dia passou disso**: cerca de 3,3% do limite diário.
 
 ### Sem urgência / só se aparecer
 - Sala de **8 aparelhos humanos** de verdade (não dá para simular com abas do mesmo navegador: elas compartilham o mesmo login).
+- Mesa com **5 a 10 jogadores** e o **Mercado/chat com a mesa girada** (teclado): o dono aprovou a mesa e os botões; estes casos só se aparecerem numa partida maior.
+- **Partida longa opcional** (20+ rodadas, sala de 8 vagas com 5 humanos + 3 bots): já não decide nada. Vale quando houver gente, para ver a mesa com 8 jogadores e a estabilidade em partida longa.
 - Se algum teste acima falhar: me mande o passo, o aparelho e o que apareceu (print ajuda), e eu corrijo em mudança pequena.
 
 ---
 
 ## 2. O que falta desenvolver
 
-| # | Item | Categoria | Complexidade | Precisa de | Trava algo? |
-|---|---|---|---|---|---|
-| A | **Balanceamento** (2 jogadores feito; 3 a 6+ pendente) | Regras / design | **Média** (2 rodadas **feitas**; falta o dono jogar) | `cartas.js`, `config.js`, `objetivos.js`, `rodada.js`, `cartas-visual.js`, `bot.js`, `comandos.js`, `acoes-*.js`, `estado.js`, `consultas.js` | Não (o dono já aprovou) |
-| B | **VFX** (efeitos visuais) | Visual | **Baixa a média** | `zoom.js`, `style.css`, `cartas-visual.js` | Não |
-| C | **Tutorial** | Conteúdo + tela | **Baixa (texto) a alta (guiado)** | depende do formato; `menu.js`, `tela.js`, `style.css` | Não |
-| D | **`qa.html`** | Ferramenta do dono | **Baixa a média** | o próprio `qa.html` + os arquivos atuais | Não (adiado pelo dono) |
-| E | **Buscar Partida** | Online / social | **Alta** | `rede.js`, `lobby.js`, `menu.js`, regras do banco | Não |
-| G | **Mesa (visão superior), Chat e Botão de Objetivo** (plano próprio) | Visual / online | **M1 e M2 feitos; M3 alta, M4 média, M5 média (opcional)** | `mesa.js`, `tela.js`, `visao.js`, `style.css`, `zoom.js`, `janelas.js`, `pecas-tela.js` + `PLANO_DESENVOLVIMENTO_MESA` | Não |
-| F ✅ | **Loja de campos por jogador, muda a cada turno (com trava)** | Regras / design | **Média** (mexe em regra, comandos, bot e tela; sem mexer nas regras do banco, a confirmar) | `rodada.js`, `acoes-economia.js`, `comandos.js`, `visao.js`, `tela.js`, `bot.js`, `consultas.js`, `acoes-turno.js`, `style.css`, `online.js` | Não, mas **afeta o balanceamento (A)**: decidir antes de medir de novo |
+| # | Item | Categoria | Complexidade | Situação |
+|---|---|---|---|---|
+| I | **Extrato do jogador** (tudo que ele gerou e consumiu na partida) | Regras / tela | **Média** | **Próximo passo combinado** (ver I) |
+| C | **Tutorial** | Conteúdo + tela | **Baixa (texto) a alta (guiado)** | Ganhou importância: deve ensinar o **Mercado** e a **loja/trava** (ver C) |
+| D | **`qa.html`** | Ferramenta do dono | **Baixa a média** | Adiado pelo dono; também é o caminho para **centenas de partidas** de dados |
+| A | **Balanceamento** | Regras / design | **Média** | Dono: "parece agradável"; garantia precisa de muito mais dados (A3 a A6 abaixo) |
+| F2 | **Mais incentivo ao uso da loja/trava e destaque ao Mercado** | Regras / design | **Média** | Ideia futura (ver F2) |
+| B | **VFX** | Visual | **Baixa a média** | Sem urgência |
+| G | **Mesa: M3, M4, M5** e o **bug da mesa girada** | Visual / online | **M3 alta, M4 média, M5 média (opcional)** | M1 e M2 aprovados; o dono trará o novo layout quando quiser mudar |
+| E | **Buscar Partida** | Online / social | **Alta** | Só se o jogo ganhar público |
+| F ✅ | Loja de campos por jogador, com trava | Regras / design | feito | Aprovada em jogo real (ver F2) |
+| H ✅ | Registro privado, resumo por turno, janela do Objetivo (Fase 15) | Regras / tela | feito | Aprovado pelo dono |
 
-### A. Balanceamento — **3 rodadas feitas** (ver `RELATORIO_BALANCEAMENTO.md`, seção "Rodada 3")
-- **Feito (rodada 3, já com a loja por jogador):** recoloquei duas correções que faltavam no jogo (`allLvl` texto e bot); calibrei 2 a 6 jogadores; números novos no `cartas.js`; metas de moedas por tabela (`FMOEDA`), `floorUntil` e metas de construção por tamanho. Verificação com os arquivos reais: 0 erros de 2 a 10 jogadores; `teste_loja.js` 98 de 98.
-- **Falta (dono):** trocar os arquivos (`cartas.js`, `cartas-visual.js`, `objetivos.js`, `rodada.js`, `bot.js`, `config.js` + os do item F), **começar partida nova**, jogar de 2 e de 4 a 6 jogadores e dizer se o ritmo agradou.
-- **Sub-itens que sobraram:**
-  - **A3. `lvl3crops` (0 a 9%):** mediana isolada 26 rodadas; decidir se vira objetivo de partida longa, se muda a regra ou se é aliviado. *Média.*
-  - **A4. Mercado (`mSales`, `mUnits`, `mAll`, `mSellTo`):** inflados por bots; esperar o teste com humanos ou desligar com `minJ` 99. *Baixa.*
-  - **A5. Partidas de 5 a 6+ jogadores:** objetivos de construção com 5 a 8% (a partida acaba em ~13 rodadas). Medir de novo depois de jogar. *Média.*
-  - **A6. Concentração de dinheiro:** só olhar se as partidas parecerem "decididas cedo". *Média a alta.*
-- **Ferramentas:** `balanceamento_medicao.zip` (agora com `solo_nx.js`, que escolhe o tamanho da partida; sem o `dev.js`, crie um arquivo vazio com esse nome).
+### I. Extrato do jogador: **próximo passo combinado**
+- **O que é:** o jogador vê tudo que **ele mesmo** gerou e consumiu na partida: moedas e cada recurso. Só do próprio jogador (nunca dos outros).
+- **Tela:** os **totais da partida** em cima e a **tabela por rodada** embaixo. Os bots também registram (necessário para o teste).
+- **Categorias:** produção, manutenção, juros, empréstimo (entrada e pagamento), venda ao Governo, Mercado (compra e venda), compra de campo/carta, melhoria de plantio, Feira, eventos (Recessão, Imposto, Auxílio, Alta demanda...), evento individual e ajustes do painel Dev.
+- **Cuidado que já conheço:** ao ofertar um recurso no Mercado, `A.listRes` tira o recurso do estoque (fica "reservado" e volta se a oferta for cancelada). Isso **não é consumo**: precisa de uma categoria própria, senão o extrato mente.
+- **Teste (o essencial):** para todo jogador e em várias partidas de bots, **valor inicial + soma do extrato = valor atual** (moedas e cada recurso). Qualquer ponto de gravação esquecido quebra o teste. Também: visão de outro jogador não contém o extrato alheio; save antigo carrega com extrato vazio.
+- **Custo online (estimativa; confirmar com a aba Uso antes/depois de uma partida feita já com o extrato):** cada ação reenvia a visão inteira, então o extrato aumenta a visão. Estimativa de 5 a 15% sobre os ~630 KB por rodada. **Plano B** se pesar: o anfitrião guarda o extrato completo e o convidado recebe só os totais + as últimas rodadas.
+- **Pontos onde gravar:** `A.go` (produção, manutenção, evento individual), `nextRound` e `efeitoImediato` (juros, evento geral, Recessão, Imposto, Auxílio), `fimDeRodada` (Alta demanda), `A.buyF`, `A.extra`, `A.loan`, `A.pay`, `A.sell`, `A.buyFeira`, `A.up`, `A.buyM` e `A.listRes`/`A.cancel`, e o painel Dev.
+- **Estratégia:** `logP`/`logDe` e `prodPlot`/`fluxoTurno` (Fase 15) já existem; o extrato reaproveita o mesmo padrão de "só o dono vê".
 
-### B. VFX — complexidade **baixa a média**
-- **O que é:** efeitos visuais. Já existe um **gancho vazio** `Z.fx(el)` no `zoom.js` para a animação de melhoria (a animação em si já existe).
-- **Baixa** se for só CSS/animações simples em pontos já conhecidos (melhoria de carta, plantio, compra).
-- **Média** se quiser efeitos em vários momentos (produção, vitória, eventos) ou partículas. Sem bibliotecas pagas; o que usar precisa rodar bem no celular.
-- **Falta saber:** quais efeitos e em quais momentos. Não vi `style.css` nem `cartas-visual.js`.
-- **Risco:** desempenho em celular fraco; animação não pode atrapalhar o redesenho online (a tela é redesenhada a cada visão).
-
-### C. Tutorial — complexidade **baixa a alta, conforme o formato**
+### C. Tutorial: complexidade **baixa a alta, conforme o formato**
 - **Baixa:** tela de texto/ilustrações com as regras (o menu já tem o botão "Tutorial (em breve)").
 - **Média:** partida local guiada com mensagens por cima do jogo e um bot parado/previsível.
 - **Alta:** tutorial interativo que bloqueia botões e confere cada passo.
-- **Falta decidir (dono):** formato e conteúdo. O texto das regras é seu, eu só posso escrever com base no que você aprovar.
+- **Novo (pedido do dono em 30/11):** o tutorial deve **ensinar o Mercado e a loja/trava**. O dono observou que, jogando com pessoas, quase ninguém usou a loja/trava nem o Mercado, e acredita que seja falta de explicação (ele testava mais com bots).
+- **Falta decidir (dono):** formato e conteúdo. O texto das regras é seu; eu só posso escrever com base no que você aprovar.
 - **Vantagem:** não mexe em rede nem em regras do banco, só em tela.
 
-### D. `qa.html` — complexidade **baixa a média**
+### D. `qa.html`: complexidade **baixa a média**
 - **Situação:** adiado pelo dono (ele ajusta). Avisos já no plano: `menu()` agora abre o menu principal; recusas antes silenciosas agora chamam `alert`; o QA chama `A.*` direto, então **não testa a camada de comandos**.
-- **Para eu ajudar:** enviar o `qa.html` atual. Não vi o arquivo, por isso a estimativa é aproximada.
-- **Observação:** os testes em Node (Fases 4, 7, 8, 9 e 10) cobrem boa parte do que o QA cobriria; o `qa.html` é útil mesmo para **você** testar no navegador sem Node.
+- **Novo:** o dono quer usá-lo para obter **centenas de partidas** de dados de balanceamento.
+- **Para eu ajudar:** enviar o `qa.html` atual (e `qa_resumo.txt`, se houver). Não vi o arquivo, por isso a estimativa é aproximada.
+- **Observação:** os testes em Node cobrem boa parte do que o QA cobriria; o `qa.html` é útil para **você** testar no navegador sem Node.
 
-### E. Buscar Partida — complexidade **alta**
+### A. Balanceamento: **3 rodadas feitas** (ver `RELATORIO_BALANCEAMENTO.md`, seção "Rodada 3")
+- **Feito:** 2 a 6 jogadores calibrados, com a loja por jogador; `cartas.js` com os números novos; metas de moedas por tabela (`FMOEDA`), `floorUntil` e metas de construção por tamanho. Verificação com os arquivos reais: 0 erros de 2 a 10 jogadores.
+- **Dono (30/11):** o ritmo **parece agradável**. Para ter garantia seriam necessárias centenas de partidas, que virão com o `qa.html` (item D).
+- **Sub-itens que sobraram (todos esperam mais dados com humanos):**
+  - **A3. `lvl3crops` (0 a 9%):** mediana isolada 26 rodadas; decidir se vira objetivo de partida longa, se muda a regra ou se é aliviado. *Média.*
+  - **A4. Mercado (`mSales`, `mUnits`, `mAll`, `mSellTo`):** inflados por bots; esperar o teste com humanos ou desligar com `minJ` 99. *Baixa.* **Ligado ao F2:** com humanos usando pouco o Mercado, esses objetivos podem ficar difíceis.
+  - **A5. Partidas de 5 a 6+ jogadores:** objetivos de construção com 5 a 8% (a partida acaba em ~13 rodadas). Medir de novo depois de jogar. *Média.*
+  - **A6. Concentração de dinheiro:** só olhar se as partidas parecerem "decididas cedo". *Média a alta.*
+- **Ferramentas:** `balanceamento_medicao.zip` (com `solo_nx.js`, que escolhe o tamanho da partida; sem o `dev.js`, crie um arquivo vazio com esse nome).
+
+### F2. Mais incentivo à loja/trava e destaque ao Mercado: **ideia futura**
+- **Observação do dono (30/11):** em jogo com pessoas, a loja por jogador e a trava **não foram muito usadas**; dá para vencer sem pensar nelas. Seria interessante ter **mais formas de incentivar o uso** da mecânica. O dono suspeita que seja consequência de ter testado a maior parte com bots (o Mercado quase não era usado) e de os jogadores não terem sido ensinados.
+- **Plano:** primeiro o **Tutorial (C)** e mais partidas com humanos; **depois** decidir se é preciso mexer nas regras (por exemplo, dar mais motivo para travar ou para usar o Mercado). *Média, mexe em regra e em balanceamento.*
+- **Cuidado:** qualquer mudança aqui afeta o balanceamento (A) e o bot; decidir antes de medir de novo.
+
+### B. VFX: complexidade **baixa a média**
+- **O que é:** efeitos visuais. Já existe um **gancho vazio** `Z.fx(el)` no `zoom.js` para a animação de melhoria (a animação em si já existe).
+- **Baixa** se for só CSS/animações simples em pontos já conhecidos (melhoria de carta, plantio, compra); **média** se quiser efeitos em vários momentos (produção, vitória, eventos) ou partículas. Sem bibliotecas pagas; precisa rodar bem no celular.
+- **Falta saber:** quais efeitos e em quais momentos.
+- **Risco:** desempenho em celular fraco; animação não pode atrapalhar o redesenho online (a tela é redesenhada a cada visão).
+
+### E. Buscar Partida: complexidade **alta**
 - **O que é:** achar partida sem digitar código (lista de salas abertas ou fila).
 - **Por que é alta:**
   - As regras atuais **proíbem listar** `/salas` (de propósito, por privacidade). Para listar seria preciso um nó novo (ex.: `publicas`) com **regras novas**, que você teria de publicar e eu testar no Playground.
-  - Sem servidor (plano gratuito, sem Functions), a lista fica com **salas fantasma** (anfitrião some e a sala continua na lista): é preciso limpeza e verificação de "online".
+  - Sem servidor (plano gratuito, sem Functions), a lista fica com **salas fantasma**: é preciso limpeza e verificação de "online".
   - **Estranhos jogando juntos:** nomes livres, ninguém modera. É decisão de produto e de segurança.
   - Mais conexões simultâneas e mais download (limites do Spark: 100 conexões, 360 MB/dia).
 - **Alternativa mais barata:** continuar só com código e link (já funciona e é o que o jogo foi desenhado para fazer).
 
-### F. Loja de campos por jogador, sorteada a cada turno, com trava — ✅ **código pronto e testado em Node; falta o dono jogar**
-- **Decisão do dono:** cada jogador tem a **sua loja** (visível só para ele), sorteada de novo no início de cada turno dele, para um jogador nunca impedir a compra de outro. O centro compartilhado deixou de existir.
-- **Trava:** um botão 🔓/🔒 sob cada campo. O campo travado continua na loja do jogador **no turno seguinte** (e destrava sozinho; para guardar de novo é preciso travar outra vez). Comprar o campo tira a trava. Por padrão pode-se travar **1** campo; no `editor.html` há "Campos que o jogador pode travar" (0 = sem trava; número igual ao tamanho da loja = trava tudo). Tamanho da loja = o maior entre "mínimo" e "máximo" de campos à venda. A opção antiga "Reposição dos campos à venda (turno/rodada)" saiu do editor (não faz mais sentido).
-- **Bot:** compra da própria loja como antes e **trava** o campo que quer e não consegue pagar agora (ou que não pode comprar mais neste turno); o nível fácil só às vezes.
-- **Arquivos mudados:** `consultas.js` (`lojaTam`, `travaMax`, `lojaDe`, `travados`, `novaLoja`), `acoes-turno.js`, `acoes-economia.js` (`buyF` da loja, `A.trava`), `comandos.js` (comando `trava`; agora são 16), `visao.js`, `tela.js`, `style.css`, `bot.js`, `config.js`, `editor.html`, `online.js` (`VERSAO` = `2026-10-31a`), `teste_fase4.js` (15 → 16 comandos) e **novo** `teste_loja.js`. Regras do banco: **não mudaram** (o tipo de ação é só um texto de até 30 caracteres).
-- **Testes feitos aqui:** `teste_loja.js` 98 de 98 (cada jogador tem a sua loja, compra, trava e destrava, limite, trava desligada ou com 2, volta no turno seguinte, privacidade da visão, save antigo, 30 partidas só de bots sem erro). O `teste_fase4.js` completo **não rodei** (faltaram `acoes-plantio.js` e `acoes-mercado.js`): rode `node teste_fase4.js` e `node teste_loja.js` na sua pasta.
-- **Falta (dono):** trocar os arquivos, **começar partida nova** (saves e salas antigas têm o centro velho), jogar local e online e dizer se o ritmo e a trava agradaram.
-- **Pontas soltas (não travam nada):** (1) `rodada.js` ainda chama `refillCenter`, que enche um `S.center` que ninguém mais usa; inofensivo, mas quando enviar o `rodada.js` eu limpo. (2) `qa.html` e `dev.js`, se mexerem em `S.center`, precisam apontar para `p.loja`. (3) Online: a janela "Ver jogador" não mostra a loja dos outros (de propósito).
+### F. Loja de campos por jogador, com trava: ✅ **feita e aprovada em jogo real**
+- Cada jogador tem a **sua loja** (visível só para ele), sorteada de novo no início do turno dele; o centro compartilhado deixou de existir. Trava de campo (🔒), com `camposTrava` no editor (padrão 1; 0 desliga). O bot compra da própria loja e trava o que quer e não consegue pagar.
+- **Pontas soltas (não travam nada):** (1) `rodada.js` ainda chama `refillCenter`, que enche um `S.center` que ninguém mais usa; (2) `qa.html` e `dev.js`, se mexerem em `S.center`, precisam apontar para `p.loja`; (3) online: a janela "Ver jogador" não mostra a loja dos outros (de propósito).
+
+### G. Mesa (visão superior), Chat e Botão de Objetivo: **M1 e M2 aprovados**
+- **Feito:** Chat (Fase 12); botão 🎯 Objetivo (online); **M1** números públicos na visão; **M2** a mesa no lugar da tela de espera e da vez do bot; Editor controla fundo e versos dos baralhos (seção Mesa). O dono testou no PC, Android e iOS e achou a mesa e o posicionamento dos botões **muito bons**.
+- **Aberto:** o **bug da mesa girada** (seção 1). O dono trará um **novo layout** da mesa quando chegar a hora de mudar.
+- **Ainda não feito:** **M3** mesa na sua vez (mão embaixo, compra da loja, plantar, Governo, Encerrar turno: reaproveita `Cmd` e `Z`; *alta*); **M4** ergonomia no celular (miniaturas, áreas seguras, alvos de toque, movimento reduzido; *média*); **M5** animações (*média, opcional*; cobre parte do VFX do item B).
+- **Cuidado:** o `VERSAO` do `online.js` precisa mudar a cada publicação. Não publicar com partida em andamento.
+
+### H. Registro privado, resumo por turno e janela do Objetivo (Fase 15): ✅ **feito e aprovado pelo dono**
+- **Registro:** `S.log` só tem linhas **públicas**; o que revela informação escondida vai para `S.logP` e só o dono lê (`logP`, `logDe` em `consultas.js`). São privados: produção, manutenção, plantar, evoluir, vender ao Governo, comprar na Feira e o evento individual de **humano** (o de bot continua público). `viewFor(i)` envia só o que cada um pode ler. Código que ainda lê `S.log` direto (ex.: `bot.js`) só enxerga as linhas públicas.
+- **Resumo por turno:** `prodPlot` e `fluxoTurno` (`consultas.js`) e `fluxoHTML` (`pecas-tela.js`), no HUD e na sua zona da mesa; **a mesma conta de `A.go`**, já com os eventos ativos.
+- **Janela do Objetivo:** `.box.obj` e `.card.objcard` (`style.css`, bloco 13).
+- **Testes:** novo `teste_registro.js` (30 conferências). `teste_fase7.js` ajustado (a venda agora é privada e o passo confere que o convidado **não** a vê) e `teste_fase4.js` corrigido (16 comandos e `process.exit(1)` quando há falha).
 
 ---
 
-### G. Mesa (visão superior), Chat e Botão de Objetivo — plano próprio (`Plano de Desenvolvimento Mesa, Chat e Botão de Objetivo`) — ✅ **M1 e M2 prontos e testados em Node; falta o dono testar no celular**
-- **Feito:** Chat (Fase 12) ✅; botão 🎯 Objetivo (online) ✅; protótipo v2 ✅; **M1** números públicos na visão (cartas na mão, vagas usadas por campo, cartas em cada baralho) ✅; **M2** a mesa no lugar da tela de espera e da vez do bot ✅; **Editor** controla fundo e versos dos baralhos (seção Mesa) ✅. `teste_mesa.js` 60/60; a bateria completa continua verde. Sabotei a visão (vazando moedas e loja) e o teste pegou.
-- **Decisões do dono:** campos dos outros mostram usados/vagas; cartas na mão de todos são públicas; com "ver tudo" aparece também o plantado; centro = a SUA loja.
-- **Falta (dono):** trocar os arquivos, **abrir o Editor e clicar em Salvar** (grava `ASSETS.mesa` e `camposTrava` no `cartas.js`), e **testar no celular** (em pé e deitado, Android e iPhone): legibilidade das zonas, 5 a 10 jogadores, o Mercado e o chat com a cena girada (teclado), tocar numa zona, o painel 📜 e o ⚙ (desligar a rotação ou a mesa).
-- **Teste no celular (feito pelo dono, Blocos 0 a 4) e correções:** o dono apontou (1) proporção das imagens, (2) centro desproporcional com a loja, (3) no PC a área de compra descendo até ficar inacessível, (4) com o celular virado a loja cortada e tamanho mínimo. **Corrigido** com o palco de proporção fixa 2:1 e o centro que se adapta à altura (verificado em 140 combinações de tela, jogadores e campos, 0 problemas). **Falta o dono rever no aparelho** as mesmas telas.
-- **Riscos que só o celular mostra:** teclado do Mercado/chat com a cena girada 90°; iPhone anterior ao iOS 16 não entende `cqw`; zona com muitos campos (mostra 12 e "+N"); o botão 💬 do chat fica fixo no canto da tela e pode cobrir parte da mesa; faixa de segurança (notch) ainda não tratada (M4).
-- **Ainda não feito:** **M3** mesa na sua vez (mão embaixo, compra da loja, plantar, Governo, Encerrar turno: reaproveita `Cmd` e `Z`; complexidade *alta*); **M4** ergonomia no celular (miniaturas, áreas seguras, alvos de toque, movimento reduzido; *média*); **M5** animações (*média, opcional*; cobre parte do VFX do item B).
-- **Cuidado:** muitos arquivos mudaram, então o `VERSAO` do `online.js` foi para `2026-11-02a`. Não publicar com partida em andamento.
-
 ## 3. Ideias menores e opcionais (só se fizerem falta)
 - **Ajuste do zoom no iPhone** nos campos de número: só se o teste mostrar o problema; precisa do `style.css`. *Baixa.*
-- **Menos consumo de download:** hoje cada ação reenvia a visão inteira a todos os humanos. Só vale se a medida real mostrar problema; não parece ser o caso. *Baixa a média.*
-- **Aviso de versão já na entrada da sala** (hoje é na primeira visão depois do início): exigiria mudar as regras do banco. *Baixa, mas mexe nas regras.*
-- ~~**`rodar_todos.js`** que roda todos os testes de uma vez~~ ✅ feito: os testes agora vêm num pacote único (`testes_tempo_de_colheita.zip`).
+- **Menos consumo de download:** hoje cada ação reenvia a visão inteira a todos os humanos. Só vale se a medida real mostrar problema; não parece ser o caso (12,05 MB no mês). Reavaliar só se salas cheias (8 humanos) virarem comuns ou depois do extrato. *Baixa a média.*
+- **Aviso de versão já na entrada da sala** (hoje é na primeira visão depois do início; já confirmado funcionando): exigiria mudar as regras do banco. *Baixa, mas mexe nas regras.*
+- **Mensagem mais clara ao tentar voltar em outro navegador:** hoje aparece "a partida já começou", o que é correto mas não diz o motivo nem o que fazer (voltar pelo navegador em que entrou). Opcional. *Baixa.*
+- **Aviso `ExperimentalWarning: localStorage`** nos testes com o Node 26: inofensivo, vem do ambiente de teste.
 
 ---
 
@@ -135,32 +165,39 @@ Junta num mesmo jogo: partida longa, consumo, sala lotada e as pendências menor
 
 | Ordem | Item | Por quê nessa posição |
 |---|---|---|
-| 1 | **Sessão 1 de testes** (segurança, ~15 min) | Barata e é pré-requisito para divulgar a desconhecidos: regras do banco, chave de API, HTTPS. Nada mais vale se isso estiver aberto. |
-| 2 | **F. Campos do centro mudam a cada turno** | É uma mudança de **regra central**. Quanto antes decidir, menos retrabalho: ela afeta o balanceamento, o bot, o tutorial e os testes. |
-| 3 | **A. Balanceamento** (trocar os 5 arquivos, jogar 2 jogadores e uma de 6, depois A5/A3/A4) | Define a qualidade do jogo em si. Só faz sentido medir **depois do F**. |
-| 4 | **Sessão 2 de testes** (partida longa, consumo, sala lotada) | Vale mais feita **na versão final de regras** (com F e A): uma partida só cobre tudo. Se quiser divulgar antes, pode fazer já e repetir depois. |
-| 4b | **G. Mesa: testar M1 e M2 no celular**, depois M3 | É o que o dono mais quer ver no jogo e já está pronto; testar no celular antes de começar o M3 evita refazer a mesa na sua vez. |
-| 5 | **C. Tutorial** (começar pelo formato simples, de texto) | Ensina as regras, então só depois de F e A estabilizarem. É o que mais ajuda quem chega sem conhecer ninguém. |
-| 6 | **B. VFX** | Baixo risco e resultado visível, mas é acabamento: não muda se o jogo é bom ou não. |
-| 7 | **D. `qa.html`** | Rede de segurança para regras; mais útil depois que as regras pararem de mudar. Pode subir de posição se você quiser testar F e A sem Node. |
-| 8 | **E. Buscar Partida** | O mais caro e arriscado (regras do banco, salas fantasma, estranhos jogando juntos). Só se o jogo ganhar público; o convite por link cumpre o papel hoje. |
-
-A **Sessão 2** pode acontecer a qualquer momento, em paralelo.
+| 1 | **Bug da mesa girada** | Pequeno, afeta quem joga no celular com a rotação ligada. Precisa de um print. |
+| 2 | **I. Extrato do jogador** | Combinado; segue o padrão da Fase 15 e já tem o teste de segurança desenhado. |
+| 3 | **Sessão 2** (opcional) | O que decidia algo já foi resolvido; só vale para testar sala cheia ou partida longa quando houver gente. O consumo se reavalia depois do extrato. |
+| 4 | **C. Tutorial** (formato simples de texto primeiro) | Resolve a baixa adesão ao Mercado e à loja/trava e ajuda quem chega sem conhecer ninguém. |
+| 5 | **D. `qa.html`** | Dá os dados em volume que faltam para confirmar o balanceamento (A) e a decisão do F2. |
+| 6 | **F2 / A3 a A6** | Só depois do tutorial e de mais partidas com humanos. |
+| 7 | **B. VFX / G (M3, M4, M5)** | Acabamento e evolução da mesa; baixo risco, não muda se o jogo é bom ou não. |
+| 8 | **E. Buscar Partida** | O mais caro e arriscado; o convite por link cumpre o papel hoje. |
 
 ---
 
 ## 5. Arquivos para enviar em cada item
 
-**Sempre enviar (em toda conversa):** `PLANOS_PENDENTES.md` (este), `PLANO_MOBILE_BOT_ONLINE (finalizado - pendente testes).md` e `FICHAS_TECNICAS.md`.
+**Sempre enviar (em toda conversa):** `PLANOS_PENDENTES.md` (este), `PLANO_MOBILE_BOT_ONLINE (finalizado - pendente testes).md` e `FICHAS_TECNICAS.md` (a versão atualizada). Para testar, use o **painel de testes** (seção 6) e envie o `relatorio_falhas_*.md` se algo falhar.
 
 | Item | Arquivos extras |
 |---|---|
-| **Sessão 1** (segurança) | `ROTEIRO_FASE10.md`, `PUBLICACAO_FASE11.md`. Só se algo falhar: `regras_firebase.json` e `teste_regras.js`. |
-| **F. Centro que muda com trava** | `rodada.js` (renovação), `acoes-turno.js` (começar/encerrar turno), `acoes-economia.js` (comprar campo), `comandos.js` (comando novo da trava), `consultas.js`, `visao.js` (campo `travado`), `tela.js` (cadeado e botão), `bot.js` (quando travar), `style.css`, `online.js` (`VERSAO`), `estado.js`. Para o número de travas/custo editável: `config.js`, `cartas.js`, `editor.html`. Para conferir as regras do banco: `regras_firebase.json`. Testes: `teste_fase4.js`. |
-| **A. Balanceamento** | `RELATORIO_BALANCEAMENTO.md`, `balanceamento_medicao.zip`, `cartas.js`, `config.js`, `objetivos.js`, `rodada.js`, `cartas-visual.js`, `bot.js`, `comandos.js`, `acoes-turno.js`, `acoes-economia.js`, `acoes-plantio.js`, `acoes-mercado.js`, `estado.js`, `consultas.js`, `editor.html`, `online.js` (para mudar o `VERSAO` ao publicar). Se o F já foi feito, envie as versões novas desses arquivos. |
-| **Sessão 2** (partida longa) | Nenhum arquivo. Leve a anotação da aba **Uso** antes/depois e prints dos problemas. Se algo falhar, aí envie o que o item pedir: `online.js`, `tela.js`, `janelas.js`, `style.css` (Mercado/teclado), `zoom.js` (melhorar plantio). |
-| **C. Tutorial** | **Formato texto:** `menu.js`, `style.css`, `index.html` (se criar arquivo novo) e o **texto das regras aprovado por você**. **Guiado:** além disso `tela.js`, `acoes-turno.js`, `comandos.js`, `bot.js`, `estado.js`, `config.js`, `cartas.js`. **Interativo com bloqueio de botões:** acrescente `janelas.js` e `zoom.js`. |
+| **Bug da mesa girada** | `mesa.js`, `style.css`, `tela.js`, `online.js` (se mexer em `VERSAO`) + **print**, aparelho (iPhone/Android), navegador e orientação em que começou. |
+| **I. Extrato** | `consultas.js`, `acoes-turno.js`, `acoes-economia.js`, `acoes-plantio.js`, `acoes-mercado.js`, `rodada.js`, `visao.js`, `tela.js`, `mesa.js`, `pecas-tela.js`, `janelas.js`, `style.css`, `estado.js`, `comandos.js`, `bot.js`, `dev.js`, `online.js`, `teste_comum.js`, `teste_registro.js`, `teste_fase8.js`, `teste_fase9.js`. |
+| **Sessão 2** (partida longa, opcional) | Nenhum arquivo. Leve a anotação da aba **Uso** antes/depois e prints dos problemas. Se algo falhar, aí envie o que o item pedir: `online.js`, `tela.js`, `janelas.js`, `style.css` (Mercado/teclado), `zoom.js` (melhorar plantio). |
+| **C. Tutorial** | **Formato texto:** `menu.js`, `style.css`, `index.html` (se criar arquivo novo) e o **texto das regras aprovado por você**, incluindo o Mercado e a loja/trava. **Guiado:** além disso `tela.js`, `acoes-turno.js`, `comandos.js`, `bot.js`, `estado.js`, `config.js`, `cartas.js`. **Interativo com bloqueio de botões:** acrescente `janelas.js` e `zoom.js`. |
+| **D. `qa.html`** | `qa.html` (atual), `qa_resumo.txt`, `acoes-turno.js`, `acoes-economia.js`, `acoes-plantio.js`, `acoes-mercado.js`, `comandos.js`, `estado.js`, `menu.js`, e a pasta de testes para comparar. |
+| **A. Balanceamento / F2** | `RELATORIO_BALANCEAMENTO.md`, `balanceamento_medicao.zip`, `cartas.js`, `config.js`, `objetivos.js`, `rodada.js`, `cartas-visual.js`, `bot.js`, `comandos.js`, `acoes-turno.js`, `acoes-economia.js`, `acoes-plantio.js`, `acoes-mercado.js`, `estado.js`, `consultas.js`, `editor.html`, `online.js`. Envie as versões atuais. |
 | **B. VFX** | `zoom.js` (gancho `Z.fx`), `style.css`, `cartas-visual.js`, `tela.js`. Para efeitos de produção/vitória/eventos: `rodada.js`, `acoes-turno.js`. Para conferir o redesenho online: `online.js`. |
-| **D. `qa.html`** | `qa.html` (atual), `acoes-turno.js`, `acoes-economia.js`, `acoes-plantio.js`, `acoes-mercado.js`, `comandos.js`, `estado.js`, `menu.js`, e o pacote `testes_tempo_de_colheita.zip` para comparar. |
 | **E. Buscar Partida** | `rede.js`, `lobby.js`, `menu.js`, `online.js`, `chat.js` (moderação), `regras_firebase.json`, `teste_regras.js`, `PUBLICACAO_FASE11.md`, `style.css`. |
-| **G. Mesa (M3 em diante)** | `mesa.js`, `tela.js`, `zoom.js`, `janelas.js`, `visao.js`, `pecas-tela.js`, `bot.js`, `online.js`, `style.css`, `cartas-visual.js`, `config.js`, `editor.html`, `teste_comum.js`, `teste_mesa.js` e o resultado do teste no celular (prints). |
+| **G. Mesa (M3 em diante)** | `mesa.js`, `tela.js`, `zoom.js`, `janelas.js`, `visao.js`, `pecas-tela.js`, `bot.js`, `online.js`, `style.css`, `cartas-visual.js`, `config.js`, `editor.html`, `teste_comum.js`, `teste_mesa.js` e o **novo layout** que o dono quiser. |
+
+---
+
+## 6. Ferramenta: painel de testes (`painel-testes/`)
+- **Para quê:** rodar toda a bateria em Node e conduzir os testes manuais, no navegador.
+- **Como abrir:** dê duplo clique em `iniciar_painel.bat` (ou `node painel.js`) e use `http://127.0.0.1:4173`. Não abra o `painel.html` direto do arquivo.
+- **Testes automatizados:** escolha a pasta dos testes e a pasta do projeto (seletor nativo do Chrome/Edge) e execute. O painel roda todos os `teste*.js` (e repete os online sob as regras do Firebase), marca como **falha** qualquer teste que saia com erro **ou** relate falhas na saída, e permite **repetir as falhas N vezes** (classifica em consistente, intermitente ou não reproduziu). Gera `relatorio_falhas_*.md`, escrito para eu ler.
+- **Testes manuais:** adicione a pasta com os `.md` (como este arquivo); marque os itens `- [ ]`, **Salvar** grava nos arquivos e **Exportar** junta tudo num resumo da situação.
+- **Bateria atual:** todos os `teste*.js` da pasta de testes (inclui `teste_registro`, novo na Fase 15). Todos verdes em 30/11/2026 (13 execuções, contando as repetidas sob as regras).
+- **Dica:** a cada mudança no jogo, rode o painel antes de publicar; se algo falhar, mande o relatório de falhas.
