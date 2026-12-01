@@ -1,5 +1,5 @@
 // ===== FICHA TÉCNICA =====
-// menu.js: Menus iniciais. `Menu.tela` escolhe a tela: 'main' (Jogar Online / Jogar Local), 'online' (Criar Sala, Achar Sala, Buscar Partida), 'local' (Continuar Jogo, Novo Jogo, Tutorial, Configurações),
+// menu.js: ('tutorial' = as telas do Tutorial, tutorial.js; botão "📖 Como jogar" no menu principal e "📖 Tutorial" no Jogar Local) Menus iniciais. `Menu.tela` escolhe a tela: 'main' (Jogar Online / Jogar Local), 'online' (Criar Sala, Achar Sala, Buscar Partida), 'local' (Continuar Jogo, Novo Jogo, Tutorial, Configurações),
 // 'novo' (monta a partida local: nº de jogadores, nomes, quem começa e, ao lado de cada nome, os botões 🤖 Fácil / 🤖 Normal: marcado vira bot e o nome é preenchido como "Bot X"; nenhum marcado = humano), 'criar', 'achar' e 'sala' (as telas das salas online vêm de lobby.js: Lobby.telaCriar/telaAchar/telaSala), 'espera' (convidado aguardando a primeira visão do anfitrião, online.js),
 // 'config' (antigo painel Dev: moedas iniciais, recursos, ver tudo, objetivo de cada jogador; os valores ficam em `Menu.cfg`, que A.new lê). O que ainda não está pronto (Buscar Partida, Tutorial) mostra "Essa função encontra-se em implementação ainda" (`Menu.wip`).
 // O menu principal mostra o número da versão (Online.VERSAO, online.js) em letras pequenas. (Celular: tudo fica dentro de <div class="menu">, que o style.css usa para campos em largura total.)
@@ -27,14 +27,15 @@ const cfgHTML = () => { const c = Menu.cfg;
 function menu() {
   const T = Menu.tela; let h;
   if (T === 'online') h = `<h2>Jogar Online</h2>${mb('Criar Sala', "Menu.ir('criar')")}${mb('Achar Sala', "Menu.ir('achar')")}${mb('Buscar Partida <small>(em breve)</small>', 'Menu.wip()')}${mb('Voltar', "Menu.ir('main')", 'sec')}${mavs}`;
-  else if (T === 'local') h = `<h2>Jogar Local</h2>${localStorage.tc_save ? mb('Continuar Jogo', 'A.cont()') : ''}${mb('Novo Jogo', "Menu.ir('novo')")}${mb('Tutorial <small>(em breve)</small>', 'Menu.wip()')}${mb('Configurações', "Menu.ir('config')")}${mb('Voltar', "Menu.ir('main')", 'sec')}${mavs}`;
+  else if (T === 'local') h = `<h2>Jogar Local</h2>${localStorage.tc_save ? mb('Continuar Jogo', 'A.cont()') : ''}${mb('Novo Jogo', "Menu.ir('novo')")}${mb('📖 Tutorial', "Tutorial.abre('local')")}${mb('Configurações', "Menu.ir('config')")}${mb('Voltar', "Menu.ir('main')", 'sec')}${mavs}`;
   else if (T === 'novo') h = `<h2>Novo Jogo</h2>${formJogo()}<br>${mb('Iniciar', 'A.new()')}${mb('Voltar', "Menu.ir('local')", 'sec')}`;
   else if (T === 'criar') h = Lobby.telaCriar();
   else if (T === 'achar') h = Lobby.telaAchar();
   else if (T === 'sala') h = Lobby.telaSala();
   else if (T === 'espera') h = `<h2>🌾 Partida iniciando…</h2><p>Aguardando o anfitrião enviar o jogo.</p>${mb('Sair', 'A.quit()', 'sec')}`; // convidado, entre o fim do lobby e a primeira visão (online.js)
+  else if (T === 'tutorial') h = Tutorial.tela(); // telas do tutorial (tutorial.js)
   else if (T === 'config') h = `<h2>Configurações</h2>${cfgHTML()}${mb('Voltar', "Menu.ir('local')", 'sec')}`;
-  else h = `<h2>Menu</h2>${mb('Jogar Online', "Menu.ir('online')")}${mb('Jogar Local', "Menu.ir('local')")}${window.Online && Online.VERSAO ? `<p class="mavs"><small>Versão ${Online.VERSAO}</small></p>` : ''}`;
+  else h = `<h2>Menu</h2>${mb('Jogar Online', "Menu.ir('online')")}${mb('Jogar Local', "Menu.ir('local')")}${mb('📖 Como jogar', "Tutorial.abre('main')", 'sec')}${window.Online && Online.VERSAO ? `<p class="mavs"><small>Versão ${Online.VERSAO}</small></p>` : ''}`;
   $('#app').innerHTML = `<div class="menu">${h}</div>`;
   if (T === 'novo') names();
   if (T === 'sala') Lobby.pinta();

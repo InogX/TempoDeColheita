@@ -338,3 +338,23 @@ body.ms-gira .ms-cena{width:100dvh;height:100dvw;transform-origin:0 0;transform:
 .menu .nmrow .nm{flex:1;min-width:0;width:auto}
 .menu .bb{flex:none;white-space:nowrap;margin:2px 0;padding:6px 10px;background:var(--box);color:var(--ink);border:1px solid var(--line)}
 .menu .bb.on{background:var(--acc);color:#fff;border-color:var(--acc)}   /* nível de bot marcado */
+
+/* ---------- 16. TUTORIAL (telas) ---------- */
+.tut-p{margin:0;font-size:.85rem;opacity:.75}
+.tut-bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 12px}
+.tut-bar i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.tut h2{margin:0 0 8px}
+.tut-b p{margin:8px 0;line-height:1.5}
+.tut-b ul,.tut-b ol{margin:8px 0;padding-left:22px}
+.tut-b li{margin:5px 0;line-height:1.45}
+.tut-dica{margin:12px 0;padding:8px 12px;background:var(--box);border-left:4px solid var(--acc);border-radius:4px;line-height:1.45}
+.tut-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+.tut-cards .card{width:104px;cursor:default}
+.tut-tw{overflow-x:auto;margin:8px 0}
+.tut-t{width:100%;border-collapse:collapse;font-size:.85rem}
+.tut-t th,.tut-t td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.tut-t th{background:var(--box)}
+.tut .fx{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin:10px 0;padding:8px;background:var(--box);border:1px solid var(--line);border-radius:8px;font-size:.95rem}   /* exemplo do resumo por turno */
+.tut .fx span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.tut-nav{display:flex;gap:8px;margin-top:14px}
+.tut-nav .mb{margin:0;flex:1}

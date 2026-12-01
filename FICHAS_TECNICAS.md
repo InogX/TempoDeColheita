@@ -248,3 +248,10 @@ Regras de detalhe: o Auxílio só sai da rodada 10 em diante, uma vez por jogo e
 - **Ver jogador (janelas.js)** no local, na vez de um bot, também não mostra nada que só o bot sabe (`vw = null`). O painel Registro da mesa e a tela simples do bot (`Bot.tela`, bot.js) usam `logDe(null)` no local (só linhas públicas) e `logDe()` online.
 - **Mesa desligada (⚙ → "Usar a tela simples"):** volta a tela simples do bot, que ganhou o botão 🪑 Mesa também no local.
 - **Testes:** `teste_local_mesa.js` (15 conferências: mesa observadora sem vazamento, Ver jogador, vez de humano, mesa desligada, caminho online intacto); `teste_fase8.js` (seção H) agora aceita a mesa na vez do bot no local.
+
+## Tutorial em telas (Fase 17, etapa 1)
+- **tutorial.js** (novo; carrega depois de `menu.js` no `index.html`; **publicar junto**): um só nome global, `Tutorial`. 11 telas curtas (Anterior / Próximo / Concluir / Sair) dentro do menu (`Menu.tela = 'tutorial'`): objetivo, o turno, campos, plantações e níveis, produção/manutenção e o resumo por turno, loja de campos e trava, Governo, Mercado, eventos, eliminação e o que cada um vê, local/online e primeiros passos.
+- **O texto lê as regras e os dados** (`REG`, `ASSETS`, `CARDS`, `CROP_PRICE`, `travaMax()`, `lojaTam()`): empréstimo, juros, limite de dívida, preços, níveis, trava, duração e nomes dos eventos... Mudar o editor muda o tutorial. A tela da loja só fala de trava se `camposTrava` > 0. As cartas mostradas vêm de `cardHTML` (arte real).
+- **Entradas:** botão **📖 Como jogar** no menu principal (também para quem entra por link) e **📖 Tutorial** no Jogar Local (antes "em breve"). `Tutorial.abre('main'|'local')` guarda de onde veio; Concluir/Sair voltam para lá. Não mexe em `S`, em rede nem em regras.
+- **CSS:** bloco 16 do style.css (`.tut*`). **Teste:** `teste_tutorial.js` (22 conferências: 11 telas sem defeitos, números vêm das regras, trava, eventos, navegação, botões dos menus).
+- **Etapa 2 (a fazer):** partida guiada (1 humano + 1 bot, com dicas que pedem ações reais: comprar e travar campo, plantar, vender ao Governo, ofertar no Mercado).
