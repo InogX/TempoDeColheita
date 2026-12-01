@@ -329,3 +329,12 @@ body.ms-gira .ms-cena{width:100dvh;height:100dvw;transform-origin:0 0;transform:
 .ms-zona .fx{display:flex;flex-wrap:wrap;gap:.1cqw .7cqw;margin-top:.15cqw;font-size:.95cqw}
 .ms-zona .fx .dot.ic{width:1.3cqw;height:1.3cqw}
 @media (max-height:520px){#hud .fx{flex:0 0 auto;border-top:0;padding-top:0}}   /* celular deitado: a barra não quebra em duas linhas */
+
+/* ---------- 14. MESA no jogo LOCAL, na vez de um bot (modo observador) ---------- */
+.ms-obs{flex-direction:column;gap:.8cqh;align-items:center;font-size:min(7cqh,1.9cqw);line-height:1.2;overflow:hidden}   /* no lugar da loja: as últimas linhas PÚBLICAS do registro */
+.ms-obs div{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- 15. NOVO JOGO LOCAL: botões de bot ao lado do nome ---------- */
+.menu .nmrow .nm{flex:1;min-width:0;width:auto}
+.menu .bb{flex:none;white-space:nowrap;margin:2px 0;padding:6px 10px;background:var(--box);color:var(--ink);border:1px solid var(--line)}
+.menu .bb.on{background:var(--acc);color:#fff;border-color:var(--acc)}   /* nível de bot marcado */

@@ -1,6 +1,6 @@
 // ===== FICHA TÉCNICA =====
-// bot.js: Jogador controlado pelo computador (bot), níveis 'facil' e 'normal' (p.bot). Joga SÓ pelos comandos do jogador (Cmd.run, comandos.js: as mesmas regras de vez e de fase de um humano), como um humano: planta, evolui, vende ao Governo, compra campos e cartas, usa Feira, Mercado e empréstimos e persegue o próprio objetivo, sem trapacear (não lê mão nem objetivo dos outros). Também tem a tela "Bot X está jogando..." (Bot.tela) e o teste Bot.simular(), que roda partidas só com bots e confere erros.
-// Como entra no jogo: tela.js chama Bot.agenda() quando a vez é de um bot (online, só o anfitrião roda; no convidado agenda() não faz nada); menu.js marca quem é bot (select .bt); A.new (acoes-turno.js) grava p.bot.
+// bot.js: (a tela simples do bot mostra o registro via logDe(): no jogo local só as linhas públicas; online, as públicas + as do anfitrião) Jogador controlado pelo computador (bot), níveis 'facil' e 'normal' (p.bot). Joga SÓ pelos comandos do jogador (Cmd.run, comandos.js: as mesmas regras de vez e de fase de um humano), como um humano: planta, evolui, vende ao Governo, compra campos e cartas, usa Feira, Mercado e empréstimos e persegue o próprio objetivo, sem trapacear (não lê mão nem objetivo dos outros). Também tem a tela "Bot X está jogando..." (Bot.tela) e o teste Bot.simular(), que roda partidas só com bots e confere erros.
+// Como entra no jogo: tela.js chama Bot.agenda() quando a vez é de um bot (online, só o anfitrião roda; no convidado agenda() não faz nada); menu.js marca quem é bot (campo escondido .bt, preenchido pelos botões 🤖 ao lado do nome); A.new (acoes-turno.js) grava p.bot.
 // Depende de (em outros arquivos): Cmd (comandos.js), A.quit/A.new, exec, cur, alive, log, plotsOf, lvOf, fits, evFind, evOn, govPreco, jurosPct, manutOf, feiraMax, mercadoFechado, buyPrice, lojaDe, travados, travaMax (consultas.js); done (objetivos.js); free, NV, vef, nm, evDesc (cartas-visual.js); ASSETS, REG, LOAN, EXTRA, K (cartas.js / config.js / estado.js).
 // ========================
 
@@ -29,7 +29,7 @@ const Bot = {
       else if (++this.n > 80 || !this.decide(p)) this.cmd(p, 'end'); // limite de ações por turno; sem mais o que fazer: encerra
     } catch (e) { console.error('Bot: erro, encerrando o turno', e); this.erros++; try { S.peekPend = null; UI.modal = null; A.end(); /* emergência: o único A.* direto do bot, para o jogo não travar */ } catch (e2) { console.error('Bot: falha ao encerrar o turno', e2); this.erros += 10; } } },
   tela(p, evb) { return `<h2>🤖 ${p.n} está jogando...</h2><p>Rodada ${S.round}. ${window.Online && Online.ativo && !Online.host ? '' : '<button onclick="Bot.delay = Bot.delay > 300 ? 100 : 700">⏩ Velocidade</button>'}${window.Online && Online.ativo ? '<button onclick="A.modal(\'mkt\')">🤝 Mercado</button>' : ''}<button onclick="A.quit()">Sair</button></p>
-    <p class="log">${S.log.join('<br>')}</p>${evb || `<div id="evb"><b>Evento Geral Ativo</b>${S.ev.map(e => `<div>${nm(e.c)}: ${evDesc(e)} (${e.left} rod.)</div>`).join('')}</div>`}`; }, // evb = caixa de eventos que o tela.js já monta (recolhível no celular)
+    <p class="log">${logDe(window.Online && Online.ativo ? undefined : null).join('<br>')}</p>${evb || `<div id="evb"><b>Evento Geral Ativo</b>${S.ev.map(e => `<div>${nm(e.c)}: ${evDesc(e)} (${e.left} rod.)</div>`).join('')}</div>`}`; }, // evb = caixa de eventos que o tela.js já monta (recolhível no celular)
 
   // ---------- apoio ----------
   pf(p) { return this.PF[p.bot] || this.PF.normal; },

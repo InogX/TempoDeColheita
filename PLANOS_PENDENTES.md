@@ -24,6 +24,11 @@
 ### Bug aberto (prioridade 1: rápido)
 - [ ] **Mesa girada no celular:** com a opção "Girar a mesa no celular em pé" (⚙) ligada, a mesa fica deitada normalmente; **se o celular for virado, a tela "desconfigura" e fica como se estivesse com zoom**. Falta: reproduzir (aparelho, navegador, em qual orientação começou), e o dono mandar um print. **Hipótese minha, não verificada:** a mesa gira por CSS quando a tela está em pé; ao virar o aparelho o jogo redesenha, mas as medidas do palco (`cqw`/`vw`/`vh`) podem ficar as do estado anterior. *Complexidade: baixa a média.* **Por enquanto:** ⚙ → desligar a rotação. Arquivos: `mesa.js`, `style.css`, `tela.js`.
 
+### Para o dono verificar: Fase 16 (jogo local)
+- [ ] **Novo Jogo (PC e celular):** os botões 🤖 Fácil / 🤖 Normal ao lado do nome marcam e desmarcam; marcar preenche "Bot 1", "Bot 2"...; o nome que você digita não é trocado; a partida começa com os bots certos.
+- [ ] **Vez do bot no jogo local:** aparece a mesa (sem moedas, estoque nem mão de ninguém); 📜 Registro, ⚙ e ⏩ funcionam; tocar numa zona não revela nada do bot.
+- [ ] **⚙ → "Usar a tela simples"** na vez do bot: volta a tela de sempre, com o botão 🪑 Mesa para religar. E a vez de humano continua a tela de sempre.
+
 ### Sessão 2: uma partida longa — ✅ **resolvida na prática; o que sobra é opcional**
 Junta num mesmo jogo: partida longa, consumo, sala lotada e as pendências menores. Pode ser dividida em duas conversas de jogo (2A: rodadas 1 a 7; 2B: segue até 20+). **Situação (30/11/2026):** os itens que decidiam algo estão resolvidos (marcados abaixo, com a origem de cada um). Sobram só o zoom do iPhone nos campos de número (a confirmar) e a partida longa em si (20+ rodadas, 8 vagas), que passou a ser opcional.
 
@@ -79,6 +84,7 @@ Junta num mesmo jogo: partida longa, consumo, sala lotada e as pendências menor
 | E | **Buscar Partida** | Online / social | **Alta** | Só se o jogo ganhar público |
 | F ✅ | Loja de campos por jogador, com trava | Regras / design | feito | Aprovada em jogo real (ver F2) |
 | H ✅ | Registro privado, resumo por turno, janela do Objetivo (Fase 15) | Regras / tela | feito | Aprovado pelo dono |
+| J | Jogo local: botões de bot e mesa na vez do bot (Fase 16) | Tela | feito | **Falta o dono verificar** (seção 1) |
 
 ### I. Extrato do jogador: **próximo passo combinado**
 - **O que é:** o jogador vê tudo que **ele mesmo** gerou e consumiu na partida: moedas e cada recurso. Só do próprio jogador (nunca dos outros).
@@ -149,6 +155,11 @@ Junta num mesmo jogo: partida longa, consumo, sala lotada e as pendências menor
 - **Resumo por turno:** `prodPlot` e `fluxoTurno` (`consultas.js`) e `fluxoHTML` (`pecas-tela.js`), no HUD e na sua zona da mesa; **a mesma conta de `A.go`**, já com os eventos ativos.
 - **Janela do Objetivo:** `.box.obj` e `.card.objcard` (`style.css`, bloco 13).
 - **Testes:** novo `teste_registro.js` (30 conferências). `teste_fase7.js` ajustado (a venda agora é privada e o passo confere que o convidado **não** a vê) e `teste_fase4.js` corrigido (16 comandos e `process.exit(1)` quando há falha).
+
+### J. Jogo local: botões de bot e mesa na vez do bot (Fase 16): feito, falta verificar
+- **Novo Jogo:** botões 🤖 Fácil / 🤖 Normal ao lado do nome (no lugar do select); marcar preenche "Bot X" (X = nº do bot); nome digitado nunca é trocado. Arquivos: `menu.js`, `style.css` (bloco 15).
+- **Vez do bot no local:** a mesa em modo observador, só com o que é público (`mesa.js`, `tela.js`, `janelas.js`, `bot.js`, `style.css` blocos 14). Vez de humano segue igual.
+- **Testes:** `teste_local_mesa.js` (novo), `teste_fase8.js` (ajustado). Detalhes no `FICHAS_TECNICAS.md` (seção da Fase 16).
 
 ---
 

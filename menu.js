@@ -1,6 +1,6 @@
 // ===== FICHA TÉCNICA =====
 // menu.js: Menus iniciais. `Menu.tela` escolhe a tela: 'main' (Jogar Online / Jogar Local), 'online' (Criar Sala, Achar Sala, Buscar Partida), 'local' (Continuar Jogo, Novo Jogo, Tutorial, Configurações),
-// 'novo' (monta a partida local: nº de jogadores, nomes, humano ou bot em cada um, quem começa), 'criar', 'achar' e 'sala' (as telas das salas online vêm de lobby.js: Lobby.telaCriar/telaAchar/telaSala), 'espera' (convidado aguardando a primeira visão do anfitrião, online.js),
+// 'novo' (monta a partida local: nº de jogadores, nomes, quem começa e, ao lado de cada nome, os botões 🤖 Fácil / 🤖 Normal: marcado vira bot e o nome é preenchido como "Bot X"; nenhum marcado = humano), 'criar', 'achar' e 'sala' (as telas das salas online vêm de lobby.js: Lobby.telaCriar/telaAchar/telaSala), 'espera' (convidado aguardando a primeira visão do anfitrião, online.js),
 // 'config' (antigo painel Dev: moedas iniciais, recursos, ver tudo, objetivo de cada jogador; os valores ficam em `Menu.cfg`, que A.new lê). O que ainda não está pronto (Buscar Partida, Tutorial) mostra "Essa função encontra-se em implementação ainda" (`Menu.wip`).
 // O menu principal mostra o número da versão (Online.VERSAO, online.js) em letras pequenas. (Celular: tudo fica dentro de <div class="menu">, que o style.css usa para campos em largura total.)
 // ========================
@@ -40,14 +40,28 @@ function menu() {
   if (T === 'sala') Lobby.pinta();
 }
 
-// monta as linhas de jogadores (nome + humano/bot) e a lista "Quem começa"; ao mudar o nº de jogadores, mantém o que já foi digitado
+// monta as linhas de jogadores (nome + botões 🤖 Fácil / 🤖 Normal) e a lista "Quem começa"; ao mudar o nº de jogadores, mantém o que já foi digitado e marcado.
+// O nível do bot fica no campo escondido .bt (value '', 'facil' ou 'normal'): é ele que A.new lê, como antes quando era um select.
 function names() {
   const n = Math.min(REG.maxJogadores, Math.max(REG.minJogadores, +$('#n').value || REG.minJogadores)), r = [...Array(n)];
-  const nomes = [...document.querySelectorAll('.nm')].map(e => e.value), bots = [...document.querySelectorAll('.bt')].map(e => e.value), f0 = $('#f').value;
+  const nomes = [...document.querySelectorAll('.nm')].map(e => e.value), auto = [...document.querySelectorAll('.nm')].map(e => !!e.dataset.auto), bots = [...document.querySelectorAll('.bt')].map(e => e.value), f0 = $('#f').value;
   Menu.n = n;
-  $('#nl').innerHTML = r.map((_, i) => `<div class="nmrow"><input class="nm" placeholder="Jogador ${i + 1}"><select class="bt"><option value="">Humano</option><option value="facil">🤖 Bot fácil</option><option value="normal">🤖 Bot normal</option></select></div>`).join('');
+  $('#nl').innerHTML = r.map((_, i) => `<div class="nmrow"><input class="nm" placeholder="Jogador ${i + 1}" oninput="delete this.dataset.auto"><button type="button" class="bb" data-n="facil" aria-pressed="false" onclick="botSel(${i},'facil')">🤖 Fácil</button><button type="button" class="bb" data-n="normal" aria-pressed="false" onclick="botSel(${i},'normal')">🤖 Normal</button><input class="bt" type="hidden" value=""></div>`).join('');
   $('#f').innerHTML = r.map((_, i) => `<option value="${i}">Jogador ${i + 1}</option>`).join('');
-  document.querySelectorAll('.nm').forEach((e, i) => { e.value = nomes[i] || ''; });
+  document.querySelectorAll('.nm').forEach((e, i) => { e.value = nomes[i] || ''; if (auto[i]) e.dataset.auto = '1'; });
   document.querySelectorAll('.bt').forEach((e, i) => { e.value = bots[i] || ''; });
   if (f0 !== '' && +f0 < n) $('#f').value = f0;
+  botsUI();
 }
+
+// clicar no nível marcado de novo volta a Humano; senão marca esse nível (um só por jogador)
+function botSel(i, nivel) { const h = document.querySelectorAll('.bt')[i]; h.value = h.value === nivel ? '' : nivel; botsUI(); }
+
+// pinta os botões e cuida dos nomes automáticos: um bot sem nome digitado (ou com o nome automático) vira "Bot X", X = o número do bot na lista;
+// ao voltar a Humano o nome automático some. Um nome que a pessoa digitou nunca é trocado.
+function botsUI() { let k = 0;
+  document.querySelectorAll('.nmrow').forEach(row => { const bt = row.querySelector('.bt'), nm = row.querySelector('.nm'), bot = bt.value !== '';
+    if (bot) k++;
+    row.querySelectorAll('.bb').forEach(b => { const on = b.dataset.n === bt.value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (bot && (nm.value === '' || nm.dataset.auto)) { nm.value = 'Bot ' + k; nm.dataset.auto = '1'; }
+    else if (!bot && nm.dataset.auto) { nm.value = ''; delete nm.dataset.auto; } }); }
