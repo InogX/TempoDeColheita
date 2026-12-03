@@ -26,8 +26,19 @@ ok(t0.includes(String(R.moedasIniciais)) && t0.includes(R.juros + '%') && t0.inc
 ok(Object.values(L).every(n => t0.includes('+' + n.producao) && t0.includes('>' + n.manut + '<')), 'a tabela de níveis mostra produção e manutenção de cada nível');
 ev('REG.moedasIniciais = 999; REG.juros = 7; REG.emprestimo = 250; REG.limiteDivida = 1234; REG.cartaExtra = 33; REG.noturnoPct = 61; REG.maxCompraCamposPorTurno = 4; REG.eventoIndividualCada = 9; REG.maxMao = 6; ASSETS.niveis[1].producao = 21; ASSETS.campo[1].preco = 77;');
 const t1 = texto();
-ok(/999/.test(t1) && /7% por rodada/.test(t1) && /250/.test(t1) && /1234/.test(t1) && /33/.test(t1) && /61%/.test(t1) && /até <b>4<\/b> campos/.test(t1) && /a cada 9 rodadas/.test(t1) && /até 6 na mão/.test(t1) && /\+21/.test(t1) && /77<\/span>/.test(t1), 'mudando as regras no editor, o texto muda sozinho (999, 7%, 250, 1234, 33, 61%, 4, 9, 6, +21, 77)');
+ok(/999/.test(t1) && /7% por rodada/.test(t1) && /250/.test(t1) && /1234/.test(t1) && /33/.test(t1) && /61%/.test(t1) && /até <b>4<\/b> compras de campo/.test(t1) && /a cada 9 rodadas/.test(t1) && /até 6 na mão/.test(t1) && /\+21/.test(t1) && /77<\/span>/.test(t1), 'mudando as regras no editor, o texto muda sozinho (999, 7%, 250, 1234, 33, 61%, 4, 9, 6, +21, 77)');
 ok(!/7% por rodada/.test(t0) && !/1234/.test(t0), 'e o texto de antes não tinha esses valores (a conferência acima é real)');
+
+// ---------- 2b. ajustes de texto pedidos pelo dono ----------
+{ const Q = paginas(), tx = i => Q[i][0] + ' ' + Q[i][1].replace(/<[^>]+>/g, '');
+  ok(/falência/.test(texto()) && !/quebr/i.test(texto()), 'o texto fala em "falência" e não em "quebrar"');
+  ok(/Evento Geral/.test(tx(1)) && /📅/.test(tx(1)), 'a tela do turno cita o Evento Geral e como conferir (barra 📅)');
+  ok(/vagas, que aceita apenas dois tipos de culturas/.test(tx(2)) && /1, 2 ou 3 vagas/.test(tx(2)) && !/conforme o tamanho/.test(tx(2)), 'Campos: "1, 2 ou 3 vagas, que aceita apenas dois tipos de culturas" (sem "conforme o tamanho")');
+  ok(/Campo cromado/.test(tx(2)) && /imune ao efeito da noite/.test(tx(2)), 'Campos: a vantagem do cromado (imune à noite) está em destaque na própria tela de Campos');
+  ok(/sempre no nível 1/.test(tx(3)), 'Plantações: as cartas chegam à mão sempre no nível 1');
+  ok(/saldo de moedas negativo causa falência/.test(tx(4)) && /cromados são imunes ao efeito da noite/.test(tx(4)), 'Produção: terminar o turno com saldo negativo causa falência; cromados imunes à noite');
+  ok(/Você pode ter apenas uma oferta ativa para cada recurso/.test(tx(7)), 'Mercado: "Você pode ter apenas uma oferta ativa para cada recurso."');
+  ok(Q.every((p, i) => (tx(i).match(/\bvocê\b/gi) || []).length <= 3), 'nenhuma tela abusa do "você" (no máximo 3 por tela)'); }
 
 // ---------- 3. trava e eventos ----------
 ev('REG.camposTrava = 1'); P = paginas(); const loja = P[5];
@@ -49,7 +60,7 @@ ev("Tutorial.abre('main')"); ev('Tutorial.sai()'); ok(ev('Menu.tela') === 'main'
 
 // ---------- 5. os botões nos menus ----------
 ev("Menu.tela = 'main'; menu()"); ok(/Tutorial\.abre\('main'\)/.test(app()) && /Como jogar/.test(app()), 'menu principal tem o botão "📖 Como jogar"');
-ev("Menu.tela = 'local'; menu()"); ok(/Tutorial\.abre\('local'\)/.test(app()) && !/Tutorial <small>\(em breve\)/.test(app()), 'Jogar Local tem o botão "📖 Tutorial" (não é mais "em breve")');
+ev("Menu.tela = 'local'; menu()"); ok(/Guia\.inicia\(\)/.test(app()) && /Tutorial/.test(app()) && !/em breve\)<\/small>.*Configura/.test(app()), 'Jogar Local: o botão "🎓 Tutorial" abre a partida guiada (guia.js), não as telas');
 ok(/Buscar Partida <small>\(em breve\)/.test((ev("Menu.tela = 'online'; menu()"), app())), 'Buscar Partida continua "em breve"');
 
 console.log(`\n== Tutorial: ${certos} conferências certas, ${falhas} falhas ==`);

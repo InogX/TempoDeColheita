@@ -2,11 +2,11 @@
 // guia.js: TUTORIAL GUIADO (Fase 17, etapa 2), botão "🎓 Tutorial" do Jogar Local. Um só nome global: Guia. É uma partida LOCAL de verdade (1 humano, "Você", contra o "Bot Guia" normal) com um painel fixo embaixo (#guia) que diz o que fazer, explica a mecânica e DESTACA o que tocar (classe .guia-alvo). São 3 turnos: 1) começar, objetivo, evento geral, comprar campo, travar, plantar, resumo; 2) produção, Mercado (oferta), Governo (venda); 3) o Bot Guia compra a oferta e "Ver jogador". No fim: continuar jogando ou voltar ao menu.
 // Como acompanha: tela.js chama Guia.aposRender() no fim de CADA render() (render envolve renderTela). O passo atual (S.guia.i) avança sozinho quando o ESTADO do jogo mostra que a ação foi feita (ex.: já tem 1 campo); passos só de explicação têm o botão "Entendi"; passos de espera (vez do bot) avançam sozinhos. Cada passo vale numa rodada (r): se a rodada passa, os passos que sobraram são pulados (quem encerra o turno antes não trava o guia). O estado é só S.guia = { i, ent, ofertou, vendeu }: vai no save normal do jogo local ("Continuar Jogo" retoma o guia).
 // A partida é PREPARADA para dar certo (prepara): objetivo fixo (juntar moedas), evento geral da lição sem surpresas (Clima ameno agora; a pilha só tem Entrega de mudas e Chuva generosa nas rodadas 2 e 3, sem Greve, Embargo etc.) e, no turno 1, a loja ganha um campo barato que aceita a primeira carta da mão (armaLoja). O Mercado: o bot só compra ofertas perto do preço do Governo, então o guia manda o Bot Guia comprar a oferta da lição pelo mesmo caminho dos bots (Cmd.run(1, 'buyM')).
-// Só LOCAL (não faz nada online). Depende de: A, Cmd, UI, S, nm, price, NV, fits, free, evDesc, objTxt, govPreco, fluxoTurno, travados, travaMax (consultas/acoes/cartas-visual), novoEvento (rodada.js), renderTela (tela.js), moeda, rec (pecas-tela.js), CARDS, CROPS, K, REG, START_COINS. CSS: bloco "17. GUIA" do style.css. Teste: teste_guia.js.
+// O painel muda de lugar (G.topo) para não cobrir o alvo destacado. Só LOCAL (não faz nada online). Depende de: A, Cmd, UI, S, nm, price, NV, fits, free, evDesc, objTxt, govPreco, fluxoTurno, travados, travaMax (consultas/acoes/cartas-visual), novoEvento (rodada.js), renderTela (tela.js), moeda, rec (pecas-tela.js), CARDS, CROPS, K, REG, START_COINS. CSS: bloco "17. GUIA" do style.css. Teste: teste_guia.js.
 // ========================
 
 const Guia = (() => {
-  const G = { min: false, z: false, rol: -1, obs: null };
+  const G = { min: false, topo: false, z: false, rol: -1, obs: null };
   const HUM = 0, BOT = 1; // índices: o humano e o Bot Guia
   const H = () => S.players[HUM], vez = () => S.order[S.t];
   const doc = () => typeof document !== 'undefined' ? document : null;
@@ -36,8 +36,8 @@ const Guia = (() => {
     if (!acha) return false;
     h.loja = [{ ...acha, uid: ++S.uid, trava: false }, ...lojaDe(h).slice(1)]; return true; }
   function compraDoBot() { const o = oferta(); if (!o || !S.order || S.win) return; // o Bot Guia compra a oferta da lição
-    const q = o.qty, t = o.qty * o.price, r = Cmd.run(BOT, 'buyM', [o.id]);
-    if (r.ok) { S.guia = S.guia || {}; S.guia.vendeu = { q, t }; render(); } }
+    S.guia = S.guia || {}; S.guia.vendeu = { q: o.qty, t: o.qty * o.price }; // anota ANTES: a compra redesenha a tela (e o guia) no meio do caminho, e o passo "venda" não pode achar que a oferta sumiu sem explicação
+    const r = Cmd.run(BOT, 'buyM', [o.id]); if (!r.ok) delete S.guia.vendeu; }
 
   // ---------- os passos ----------
   const ALVO = { pronto: 'button[onclick="Cmd.go()"]', fechar: '#modal button[onclick="A.modal(null)"]', fim: '.acts .end' };
@@ -123,10 +123,15 @@ const Guia = (() => {
       let el = d.getElementById('guia'); if (!el) { el = d.createElement('div'); el.id = 'guia'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Tutorial guiado'); d.body.appendChild(el); }
       const n = passos.length, acoes = p.fim ? `<button onclick="Guia.continua()">Continuar jogando</button><button class="sec" onclick="Guia.sai()">Voltar ao menu</button>`
         : `${p.info ? '<button onclick="Guia.ok()">Entendi ▶</button>' : ''}${p.espera ? '' : '<button class="sec" onclick="Guia.pula()">Pular passo</button>'}<button class="sec" onclick="Guia.sai()">Sair</button>`;
-      el.className = G.min ? 'min' : ''; el.innerHTML = `<div class="gh"><b>🎓 Tutorial · passo ${g.i + 1} de ${n}</b><button class="gm" onclick="Guia.recolhe()" aria-label="${G.min ? 'Expandir' : 'Recolher'} o painel">${G.min ? '▴' : '▾'}</button></div>${G.min ? '' : `<div class="gb"><b>${p.t}</b><div>${val(p.h)}</div></div><div class="ga">${acoes}</div>`}`; },
-    destaca() { qsa('.guia-alvo').forEach(e => e.classList.remove('guia-alvo')); const p = atual(); if (!p || !p.alvo) return; let els = []; try { els = p.alvo().filter(Boolean); } catch (e) { els = []; }
+      el.className = (G.min ? 'min' : '') + (G.topo ? ' topo' : ''); el.innerHTML = `<div class="gh"><b>🎓 Tutorial · passo ${g.i + 1} de ${n}</b><button class="gm" onclick="Guia.recolhe()" aria-label="${G.min ? 'Expandir' : 'Recolher'} o painel">${G.min ? '▴' : '▾'}</button></div>${G.min ? '' : `<div class="gb"><b>${p.t}</b><div>${val(p.h)}</div></div><div class="ga">${acoes}</div>`}`; },
+    destaca() { qsa('.guia-alvo').forEach(e => e.classList.remove('guia-alvo')); const p = atual(); let els = [];
+      if (p && p.alvo) { try { els = p.alvo().filter(Boolean); } catch (e) { els = []; } }
       els.forEach(e => e.classList.add('guia-alvo'));
-      if (els[0] && G.rol !== S.guia.i && els[0].scrollIntoView) { G.rol = S.guia.i; try { els[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* sem importância */ } } },
+      const vh = typeof innerHeight === 'number' ? innerHeight : 800, ret = e => e.getBoundingClientRect ? e.getBoundingClientRect() : null;
+      if (els[0] && G.rol !== S.guia.i && els[0].scrollIntoView) { const r = ret(els[0]); if (r && (r.top < 0 || r.bottom > vh)) { G.rol = S.guia.i; try { els[0].scrollIntoView({ block: 'center' }); } catch (e) { /* sem importância */ } } }
+      const rs = els.map(ret).filter(Boolean); // o painel se acomoda do lado OPOSTO ao que deve ser tocado (alvo na metade de baixo: painel no topo), para nunca cobrir o alvo
+      G.topo = rs.length ? rs.reduce((a, r) => a + r.top + r.height / 2, 0) / rs.length > vh * 0.5 : false;
+      const d = doc(), el = d && d.getElementById ? d.getElementById('guia') : null; if (el) el.className = (G.min ? 'min' : '') + (G.topo ? ' topo' : ''); },
     prefill() { const p = atual(); if (!p || p.id !== 'ofertar') return; const q = qsa(`#rq${cult()}`)[0], r = qsa(`#rp${cult()}`)[0]; // deixa a quantidade e o preço da lição já digitados
       if (q && q.value === '') q.value = qtdOferta(); if (r && r.value === '') r.value = precoOferta(); },
     observa() { if (G.obs || typeof MutationObserver === 'undefined' || !doc() || !doc().body) return; // a janela de zoom (plantar) abre sem redesenhar a tela: o painel e o destaque precisam acompanhar

@@ -1,5 +1,5 @@
 // ===== FICHA TÉCNICA =====
-// tela.js: (JOGO LOCAL: na vez de um BOT a tela é a MESA em modo observador, Mesa.tela(vez, null); se a mesa estiver desligada (⚙) vale a tela do bot, com o botão 🪑 Mesa para voltar) (o registro mostrado é logDe(): públicas + as privadas de quem olha; o HUD tem o resumo fluxoHTML) Desenha a tela principal do jogo (a área do centro mostra a SUA loja de campos, p.loja, com o botão 🔒 de trava; render; mostra o jogador deste aparelho, me(), e quem está na vez, cur(); na vez de um bot mostra a tela do bot e chama Bot.agenda(); na vez de um bot o evento individual mostrado é o DELE, é público). Os botões de jogo chamam Cmd.* (comandos.js), nunca A.* direto: barra de topo, campos à venda, seus campos, sua mão, abas dos jogadores, e ajusta o tamanho das cartas do centro (fit).
+// tela.js: (render() envolve renderTela() e chama Guia.aposRender() no fim: o tutorial guiado, guia.js, acompanha cada redesenho) (JOGO LOCAL: na vez de um BOT a tela é a MESA em modo observador, Mesa.tela(vez, null); se a mesa estiver desligada (⚙) vale a tela do bot, com o botão 🪑 Mesa para voltar) (o registro mostrado é logDe(): públicas + as privadas de quem olha; o HUD tem o resumo fluxoHTML) Desenha a tela principal do jogo (a área do centro mostra a SUA loja de campos, p.loja, com o botão 🔒 de trava; render; mostra o jogador deste aparelho, me(), e quem está na vez, cur(); na vez de um bot mostra a tela do bot e chama Bot.agenda(); na vez de um bot o evento individual mostrado é o DELE, é público). Os botões de jogo chamam Cmd.* (comandos.js), nunca A.* direto: barra de topo, campos à venda, seus campos, sua mão, abas dos jogadores, e ajusta o tamanho das cartas do centro (fit).
 // MESA (M2): online, quando você NÃO está jogando (espera e vez de um bot) a tela é a MESA (mesa.js: visão superior com uma zona por jogador); `Mesa.sai()` no começo de render() desliga a cena nas outras telas; "🪑 Mesa" volta a ligar a mesa depois de usar a tela simples.
 // ONLINE (Fase 12): a tela de espera e a vez do bot ganharam o botão 🎯 Objetivo (abre a janela do SEU objetivo) e a espera mostra "objetivo cumprido".
 // ONLINE (Fase 9): fora da sua vez o jogador vê a tela de ESPERA ("X está jogando...": só o registro, os eventos e o botão Mercado), igual à vez de um bot; o quadro completo só aparece na sua vez.
@@ -9,7 +9,9 @@
 // ========================
 
 let EVB_OPEN = false; // #evb aberto/fechado no celular (fora de S, para não ir ao save)
-function render() {
+// render() = desenha a tela (renderTela) e depois avisa o tutorial guiado (guia.js), se houver um em andamento
+function render() { renderTela(); if (typeof Guia !== 'undefined') Guia.aposRender(); }
+function renderTela() {
   const m = $('#app');
   if (typeof Mesa !== 'undefined') Mesa.sai(); // a mesa só existe na espera/vez do bot; qualquer outra tela a desliga
   if (!S) return menu();
