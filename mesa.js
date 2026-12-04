@@ -72,10 +72,10 @@ const Mesa = (() => {
         <div class="ms-lin">${M.mao(cnt, resumo)}<div class="ms-fts">${tiles || '<small>sem campos</small>'}</div></div>${din}${est ? `<div class="ms-est">${est}</div>` : ''}${eh ? fluxoHTML(q) : ''}</div>`; },
 
     painelHTML(vez, p) {
-      if (M.painel === 'reg') { const ie = vez.bot ? vez : p;
+      if (M.painel === 'reg') { const ie = p; // só o evento individual de quem olha (no jogo local, na vez de um bot, p é null: "—")
         return `<div class="ms-ph"><b>📜 Registro</b><button onclick="Mesa.alterna(null)" aria-label="Fechar">✕</button></div>
           <b>Evento Geral Ativo</b>${S.ev.map(e => `<div>${esc(nm(e.c))}: ${evDesc(e)} (${e.left} rod.)</div>`).join('') || '<div>—</div>'}
-          <b>Evento Individual Ativo${vez.bot ? ' (' + esc(vez.n) + ')' : ''}</b><div>${!S.hide && ie.ind ? esc(nm(ie.ind)) + ': ' + desc(ie.ind) : '—'}</div>
+          <b>Evento Individual Ativo</b><div>${!S.hide && ie && ie.ind ? esc(nm(ie.ind)) + ': ' + desc(ie.ind) : '—'}</div>
           <b>Registro</b><div class="ms-log">${logDe(p ? eu() : null).map(esc).join('<br>')}</div>`; }
       if (M.painel === 'cfg') return `<div class="ms-ph"><b>⚙ Mesa</b><button onclick="Mesa.alterna(null)" aria-label="Fechar">✕</button></div>
           <p><button onclick="Mesa.opcao('gira')">Girar a mesa no celular em pé: ${M.giraOn() ? 'sim' : 'não'}</button></p>

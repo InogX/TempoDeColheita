@@ -1,5 +1,5 @@
 // ===== FICHA TÉCNICA =====
-// acoes-turno.js: (produção, manutenção e evento individual de humanos vão para o registro PRIVADO, logP; a conta de cada plantio é prodPlot, em consultas.js) Resultado das ações (recusa, exec e A.tentar: devolvem { ok, msg } sem alert) e ações do fluxo da partida: novo jogo (A.new lê o menu da tela, ou recebe { nomes, bots, first } como parâmetro; com `online: true` ignora Configurações/Dev, Fase 7; cada jogador pode ser humano ou bot; os campos Dev vêm da tela ou de Menu.cfg, a tela Configurações), continuar, sair (volta ao menu principal), abrir janelas (UI.modal), espiar (S.peekPend / S.peek), iniciar o turno (produção, manutenção, evento individual, cartas), abrir janelas, espiar, ver jogador e encerrar o turno.
+// acoes-turno.js: (o evento individual de QUALQUER jogador, bot ou humano, vai só para o registro PRIVADO dele: ninguém mais o vê) (produção, manutenção e evento individual de humanos vão para o registro PRIVADO, logP; a conta de cada plantio é prodPlot, em consultas.js) Resultado das ações (recusa, exec e A.tentar: devolvem { ok, msg } sem alert) e ações do fluxo da partida: novo jogo (A.new lê o menu da tela, ou recebe { nomes, bots, first } como parâmetro; com `online: true` ignora Configurações/Dev, Fase 7; cada jogador pode ser humano ou bot; os campos Dev vêm da tela ou de Menu.cfg, a tela Configurações), continuar, sair (volta ao menu principal), abrir janelas (UI.modal), espiar (S.peekPend / S.peek), iniciar o turno (produção, manutenção, evento individual, cartas), abrir janelas, espiar, ver jogador e encerrar o turno.
 // ========================
 
 function after() { render(); } // a vitória só é decidida no fim da rodada (A.end)
@@ -42,7 +42,7 @@ const A = {
       const { bl, mn, q } = prodPlot(p, f, x);
       p.res[x.c.crop] = (p.res[x.c.crop] || 0) + q; p.st.hc[x.c.crop]++; p.st.pu = p.st.pu || {}; p.st.pu[x.c.crop] = (p.st.pu[x.c.crop] || 0) + q; p.coins -= mn; S.gov += mn;
       logP(p, `${p.n}: ${CROPS[x.c.crop]} +${q}${bl ? ' (sem produzir por evento)' : ''} (manutenção -${mn})`); }));
-    if (S.round % REG.eventoIndividualCada == 0) { const e = p.ind = pull('individual'); p.coins += e.coins; if (p.bot) log(`${p.n}: ${nm(e)}`); else logP(p, `${p.n}: ${nm(e)}`);
+    if (S.round % REG.eventoIndividualCada == 0) { const e = p.ind = pull('individual'); p.coins += e.coins; logP(p, `${p.n}: ${nm(e)}`);
       if (e.night) p.nightUntil = S.round + (e.dur || 1) - 1;
       if (e.reveal == 'self') p.pubUntil = S.round + (e.dur || 1) - 1;
       if (e.reveal == 'peek') S.peekPend = S.order[S.t]; }

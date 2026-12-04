@@ -35,6 +35,12 @@
 - [ ] **Texto da lição:** leia as dicas e diga o que corrigir, cortar ou acrescentar. Se algo ficar confuso, mande o **número do passo** (o painel mostra "passo X de 26") e um print.
 - [ ] **Menus:** "🎓 Tutorial" no Jogar Local abre a partida guiada; "📖 Como jogar" no menu principal abre as telas; a última tela das regras tem o botão "Praticar numa partida guiada".
 
+### Para o dono verificar: ajustes da Fase 17 (Mercado, evento individual, Campos)
+- [ ] **Mercado, comprar parte (PC e celular):** a oferta de recurso de outro jogador tem o campo de quantidade ao lado de "Comprar"; com um número compra só aquela parte (a oferta continua com o resto); vazio compra tudo; a oferta do próprio jogador só tem "Cancelar".
+- [ ] **Mercado online (2 aparelhos):** digitar a quantidade e esperar uma visão nova chegar **não apaga** o número (o `online.js` guarda o que se digita; o campo novo tem id dinâmico `bq<id>` e eu não vi esse arquivo, então só o teste real confirma).
+- [ ] **Evento individual:** numa partida 1x1 (ou com bot), o evento individual do bot **não aparece** no registro nem na caixa de eventos; o seu continua aparecendo para você.
+- [ ] **Como jogar, Campos:** 3 campos comuns e 3 cromados (1, 2 e 3 vagas) com a arte real, e as legendas legíveis no celular.
+
 ### Sessão 2: uma partida longa — ✅ **resolvida na prática; o que sobra é opcional**
 Junta num mesmo jogo: partida longa, consumo, sala lotada e as pendências menores. Pode ser dividida em duas conversas de jogo (2A: rodadas 1 a 7; 2B: segue até 20+). **Situação (30/11/2026):** os itens que decidiam algo estão resolvidos (marcados abaixo, com a origem de cada um). Sobram só o zoom do iPhone nos campos de número (a confirmar) e a partida longa em si (20+ rodadas, 8 vagas), que passou a ser opcional.
 
@@ -91,6 +97,8 @@ Junta num mesmo jogo: partida longa, consumo, sala lotada e as pendências menor
 | F ✅ | Loja de campos por jogador, com trava | Regras / design | feito | Aprovada em jogo real (ver F2) |
 | H ✅ | Registro privado, resumo por turno, janela do Objetivo (Fase 15) | Regras / tela | feito | Aprovado pelo dono |
 | J ✅ | Jogo local: botões de bot e mesa na vez do bot (Fase 16) | Tela | feito | Aprovado pelo dono |
+| K | **Códigos de interface, textos e separação dev × retail** | Estrutura | **Média** | **Planejado** para depois da parte visual (ver K) |
+| L | **Parte visual** do jogo | Visual | a definir com o dono | **Próximo foco do dono** (30/11) |
 
 ### I. Extrato do jogador: **próximo passo combinado**
 - **O que é:** o jogador vê tudo que **ele mesmo** gerou e consumiu na partida: moedas e cada recurso. Só do próprio jogador (nunca dos outros).
@@ -156,7 +164,7 @@ Junta num mesmo jogo: partida longa, consumo, sala lotada e as pendências menor
 - **Cuidado:** o `VERSAO` do `online.js` precisa mudar a cada publicação. Não publicar com partida em andamento.
 
 ### H. Registro privado, resumo por turno e janela do Objetivo (Fase 15): ✅ **feito e aprovado pelo dono**
-- **Registro:** `S.log` só tem linhas **públicas**; o que revela informação escondida vai para `S.logP` e só o dono lê (`logP`, `logDe` em `consultas.js`). São privados: produção, manutenção, plantar, evoluir, vender ao Governo, comprar na Feira e o evento individual de **humano** (o de bot continua público). `viewFor(i)` envia só o que cada um pode ler. Código que ainda lê `S.log` direto (ex.: `bot.js`) só enxerga as linhas públicas.
+- **Registro:** `S.log` só tem linhas **públicas** (e, desde a Fase 17, **nenhum** evento individual é público, nem o de bot); o que revela informação escondida vai para `S.logP` e só o dono lê (`logP`, `logDe` em `consultas.js`). São privados: produção, manutenção, plantar, evoluir, vender ao Governo, comprar na Feira e o evento individual de **qualquer jogador**. `viewFor(i)` envia só o que cada um pode ler. Código que ainda lê `S.log` direto (ex.: `bot.js`) só enxerga as linhas públicas.
 - **Resumo por turno:** `prodPlot` e `fluxoTurno` (`consultas.js`) e `fluxoHTML` (`pecas-tela.js`), no HUD e na sua zona da mesa; **a mesma conta de `A.go`**, já com os eventos ativos.
 - **Janela do Objetivo:** `.box.obj` e `.card.objcard` (`style.css`, bloco 13).
 - **Testes:** novo `teste_registro.js` (30 conferências). `teste_fase7.js` ajustado (a venda agora é privada e o passo confere que o convidado **não** a vê) e `teste_fase4.js` corrigido (16 comandos e `process.exit(1)` quando há falha).
@@ -165,6 +173,19 @@ Junta num mesmo jogo: partida longa, consumo, sala lotada e as pendências menor
 - **Novo Jogo:** botões 🤖 Fácil / 🤖 Normal ao lado do nome (no lugar do select); marcar preenche "Bot X" (X = nº do bot); nome digitado nunca é trocado. Arquivos: `menu.js`, `style.css` (bloco 15).
 - **Vez do bot no local:** a mesa em modo observador, só com o que é público (`mesa.js`, `tela.js`, `janelas.js`, `bot.js`, `style.css` blocos 14). Vez de humano segue igual.
 - **Testes:** `teste_local_mesa.js` (novo), `teste_fase8.js` (ajustado). Detalhes no `FICHAS_TECNICAS.md` (seção da Fase 16).
+
+### K. Códigos de interface, textos e separação dev × retail: **planejado (depois da parte visual)**
+- **Pedido do dono (30/11):** poder apontar qualquer botão/texto por um **código estável** (ex.: `Btn_Local_01`), para que uma versão **dev** mostre esse código e permita agir de forma direcionada no código, ou o dono ajustar sozinho; e ter **dev e retail sem manter duas cópias completas do projeto**.
+- **Proposta (a validar com o dono):**
+  1. **Códigos de interface:** atributo `data-id="Btn_Local_01"` posto por **um helper único** (convenção `Tipo_Tela_NN`: Btn, Txt, Inp, Win...). Existe em todas as versões (inofensivo); na versão dev, um atalho liga "ver códigos" (contorno + etiqueta; tocar copia o código).
+  2. **Textos:** tabela `TXT = { 'Btn_Local_01': 'Jogar Local', ... }` e `t('Btn_Local_01')`: o **código da string = o código do elemento**. Ajustar texto sem tocar na lógica; o QA pode conferir que todo texto tem código. Pode vir **depois** dos códigos.
+  3. **Dev × retail com um só código-fonte:** uma constante `MODO` (`'dev'` ou `'retail'`); `dev.js`, o painel Dev, ferramentas de QA e os códigos visíveis só existem em dev. Um **script de publicação** (como o painel de testes) gera duas saídas da mesma fonte: `retail/` (sem dev, QA nem testes) e `dev/` (com tudo), cada uma num endereço (ex.: raiz do Pages e `/dev/`).
+  4. **Firebase:** a versão dev deve usar um caminho (ex.: `salas_dev/`) ou projeto separado, para não misturar com salas reais. As regras do banco precisam cobrir os dois; os limites do Spark são compartilhados.
+  5. **`qa.html`** roda sobre a versão dev e usa os códigos para apontar onde algo falhou.
+- **Quando:** a parte visual vai reescrever muito HTML. **Convém definir a convenção e o helper antes de começar o visual** (pequeno: convenção + helper + etiquetas dev) e já criar os elementos novos com código, em vez de refazer depois. A tabela de textos e o script de publicação podem vir depois.
+- **Complexidade:** códigos + helper + modo "ver códigos": *baixa a média*; tabela de textos: *média*; dev/retail com script de publicação: *média*; Firebase dev separado: *média* (mexe nas regras do banco).
+- **Decisões do dono:** convenção de nomes; o que a versão dev ganha (ver códigos, painel Dev, QA); onde publicar a dev (rota do mesmo repositório ou outro).
+- **Arquivos (quando chegar a hora):** todos os que desenham tela (`menu.js`, `tela.js`, `janelas.js`, `mesa.js`, `tutorial.js`, `guia.js`, `lobby.js`, `chat.js`, `index.html`, `style.css`), `config.js` e `dev.js`.
 
 ---
 
@@ -181,14 +202,15 @@ Junta num mesmo jogo: partida longa, consumo, sala lotada e as pendências menor
 
 | Ordem | Item | Por quê nessa posição |
 |---|---|---|
-| 1 | **Bug da mesa girada** | Pequeno, afeta quem joga no celular com a rotação ligada. Precisa de um print. |
-| 2 | **I. Extrato do jogador** | Combinado; segue o padrão da Fase 15 e já tem o teste de segurança desenhado. |
-| 3 | **Sessão 2** (opcional) | O que decidia algo já foi resolvido; só vale para testar sala cheia ou partida longa quando houver gente. O consumo se reavalia depois do extrato. |
-| 4 | **C. Tutorial** (formato simples de texto primeiro) | Resolve a baixa adesão ao Mercado e à loja/trava e ajuda quem chega sem conhecer ninguém. |
-| 5 | **D. `qa.html`** | Dá os dados em volume que faltam para confirmar o balanceamento (A) e a decisão do F2. |
+| 1 | **Verificar os ajustes da Fase 17** (seção 1) e o **bug da mesa girada** | Pequenos. O bug só espera um print. |
+| 2 | **L. Parte visual** (**começando pela convenção de códigos de interface**, item K) | Foco do dono. Definir a convenção e o helper antes evita refazer os elementos depois. |
+| 3 | **I. Extrato do jogador** | Já desenhado; é **tela nova**, então compensa fazer **depois** do visual, para já nascer no visual novo. |
+| 4 | **D. `qa.html`** | Dá os dados em volume que faltam para confirmar o balanceamento (A) e a decisão do F2; roda sobre a versão dev. |
+| 5 | **K. dev × retail** (tabela de textos, script de publicação, Firebase dev) | Estrutura; vale fazer com o visual já estável. |
 | 6 | **F2 / A3 a A6** | Só depois do tutorial e de mais partidas com humanos. |
-| 7 | **B. VFX / G (M3, M4, M5)** | Acabamento e evolução da mesa; baixo risco, não muda se o jogo é bom ou não. |
+| 7 | **B. VFX / G (M3, M4, M5)** | Acabamento; parte disso se mistura com a parte visual. |
 | 8 | **E. Buscar Partida** | O mais caro e arriscado; o convite por link cumpre o papel hoje. |
+| — | **Sessão 2** (opcional) | Só quando houver gente para uma sala cheia ou partida longa. |
 
 ---
 

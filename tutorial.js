@@ -22,7 +22,7 @@ const Tutorial = (() => {
 
   const paginas = () => {
     const G = CARDS.geral, bons = G.filter(c => !c.azar && !/^Azar/.test(c.id)).map(nm), ruins = G.filter(c => c.azar || /^Azar/.test(c.id)).map(nm);
-    const campoComum = CARDS.campo.find(c => !c.any && c.slots === 1), campoGrande = CARDS.campo.find(c => !c.any && c.slots === Math.max(...CARDS.campo.filter(x => !x.any).map(x => x.slots))), campoCromado = CARDS.campo.find(c => c.any);
+    const campoComum = CARDS.campo.find(c => !c.any), porVagas = cromado => Object.keys(ASSETS.campo).map(v => CARDS.campo.find(c => !!c.any === cromado && c.slots === +v)); // uma carta de cada tamanho, comum e cromada
     const planta = CARDS.plantacao[0], trava = travaMax(), nTipos = campoComum ? campoComum.types.length : 2, tamanhos = ou(Object.keys(ASSETS.campo)), durs = G.map(c => c.dur || 1), dMin = Math.min(...durs), dMax = Math.max(...durs), duracao = dMin === dMax ? `${dMin} rodada${dMin > 1 ? 's' : ''}` : `${dMin} a ${dMax} rodadas`;
     return [
       { t: 'Bem-vindo à fazenda', h: `<p>Em <b>Tempo de Colheita</b> você planta, produz e negocia. Cada jogador recebe um <b>objetivo secreto</b> (botão 🎯 Objetivo): <b>vence quem cumprir o seu primeiro</b>, conferido no <b>fim de cada rodada</b>.</p>
@@ -36,7 +36,8 @@ const Tutorial = (() => {
         <p>Quando todos terminam, a rodada acaba e é conferido quem cumpriu o objetivo.</p>` },
       { t: 'Campos', h: `<p>Um <b>campo</b> é um terreno com ${tamanhos} <b>vagas</b>, que aceita apenas <b>${ext(nTipos)} tipos de culturas</b> (as bolinhas na carta).</p>
         ${dica(`<b>Campo cromado:</b> aceita <b>qualquer cultura</b> e é <b>imune ao efeito da noite</b>. Em eventos noturnos os campos comuns produzem só ${pct(REG.noturnoPct)}; o cromado segue com a produção completa. Em compensação, custa mais.`)}
-        ${cartas(campoComum, campoGrande, campoCromado)}
+        <p class="tut-cap">Campos comuns (${tamanhos} vagas)</p>${cartas(...porVagas(false))}
+        <p class="tut-cap">Campos cromados (${tamanhos} vagas)</p>${cartas(...porVagas(true))}
         <p>Preços na loja:</p>${lista(...precosCampo())}
         ${dica('Os campos são comprados na loja de cada jogador (veja a tela “Loja de campos e trava”).')}` },
       { t: 'Plantações e níveis', h: `<p>Uma <b>plantação</b> é uma carta de recurso. Ela fica na <b>mão</b> até ser plantada: toque na carta e depois no campo que a aceita e tem vaga livre.</p>
