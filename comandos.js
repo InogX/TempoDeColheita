@@ -1,7 +1,7 @@
 // ===== FICHA TÉCNICA =====
 // comandos.js: CAMADA DE COMANDOS (Fase 4). É o ÚNICO ponto por onde uma ação de jogo é pedida: botões da tela, janelas, zoom, bots e (no online, Fase 7) mensagens da rede. Antes de executar a ação (A.*), confere: quem pediu, se a partida está rodando, se é a vez dele, em que fase do turno está (começar / jogar / escolher quem espiar) e se os argumentos fazem sentido. Se algo estiver errado, recusa com um motivo e NADA muda.
 // Dois jeitos de usar:  Cmd.run(quem, 'sell', ['soja', 5])  → { ok, msg } em silêncio (bots, testes, rede; `quem` = índice do jogador que pediu).   Cmd.sell('soja', 5) etc. → o jogador DESTE aparelho (botões da tela): mostra o alert se recusar, lê os campos da tela (#rq…, #rp…, #pr…, #fq…) e devolve { ok, msg }.
-// Comandos de JOGO (passam por aqui): go, end, buyF, trava, loan, pay, extra, sell, buyFeira, plantIn, up, peek, listRes, list, cancel, buyM. Ações de INTERFACE (ficam em A.* e valem só neste aparelho, nunca vão pela rede): modal, act, view, pick, cancelPick, new, cont, quit.
+// Comandos de JOGO (passam por aqui): go, end, buyF, trava, loan, pay, extra, sell, buyFeira, plantIn, up, peek, listRes, list, cancel, buyM (buyM aceita uma quantidade opcional: compra parcial). Ações de INTERFACE (ficam em A.* e valem só neste aparelho, nunca vão pela rede): modal, act, view, pick, cancelPick, new, cont, quit.
 // Regras por tipo (CMD[nome].q):  'inicio' = só na vez dele e antes de "Estou pronto" (go) · 'jogo' = só na vez dele, depois de começar e sem espiar pendente · 'peek' = só quem tem o espiar pendente · 'mercado' = qualquer jogador vivo, a qualquer hora (atua pelo remetente, não pelo "atuar como" do anfitrião).
 // Os argumentos são sempre EXPLÍCITOS (a rede não pode ler campos da tela de ninguém). Exceção: no uso local (Cmd.nome(...)) os campos vazios são completados pela tela, como antes.
 // Online (Fase 7): ANFITRIÃO = executa tudo aqui mesmo; um pedido de outro jogador (EU != null e remetente != EU) guarda e devolve a interface deste aparelho (UI, e o que estava digitado: Fase 8) e redesenha a tela (o anfitrião não perde a janela aberta, o que digitou nem vê dados de outro jogador). CONVIDADO = nunca executa: Cmd.nome(...) confere vez, fase e argumentos na hora (resposta imediata) e, se estiver certo, manda o comando ao anfitrião por Online.pede (online.js); devolve { ok: true, pendente: true } e a resposta real chega depois (recibo na visão). No online o remetente é SEMPRE este aparelho (eu()): o "atuar como" do Mercado não vale.
@@ -33,7 +33,7 @@ const Cmd = (() => {
     listRes:  { q: 'mercado', a: ([k, q, pr]) => !CULT(k) ? 'Recurso inválido' : POS(q) && POS(pr) ? [k, POS(q), POS(pr)] : 'Informe quantidade e preço por unidade' },
     list:     { q: 'mercado', a: ([kind, uid, pr]) => kind !== 'hand' && kind !== 'field' ? 'Tipo de oferta inválido' : !POS(pr) ? 'Informe o preço' : Number.isInteger(uid) ? [kind, uid, POS(pr)] : 'Esse item não é seu' },
     cancel:   { q: 'mercado', a: ([id]) => Number.isInteger(id) ? [id] : 'Oferta não encontrada' },
-    buyM:     { q: 'mercado', a: ([id]) => Number.isInteger(id) ? [id] : 'Essa oferta não existe mais' },
+    buyM:     { q: 'mercado', a: ([id, q]) => !Number.isInteger(id) ? 'Essa oferta não existe mais' : q === undefined || q === null ? [id] : POS(q) ? [id, POS(q)] : 'Informe uma quantidade válida' }, // q opcional: comprar só PARTE de uma oferta de recurso (sem q = tudo)
   };
 
   const Cmd = {
@@ -78,6 +78,7 @@ const Cmd = (() => {
       if (nome === 'buyFeira' && a[1] === undefined) a[1] = campo('fq' + a[0]);
       if (nome === 'listRes') { if (a[1] === undefined) a[1] = campo('rq' + a[0]); if (a[2] === undefined) a[2] = campo('rp' + a[0]); }
       if (nome === 'list' && a[2] === undefined) a[2] = campo('pr' + a[1]);
+      if (nome === 'buyM' && a[1] === undefined) a[1] = campo('bq' + a[0]); // quantidade digitada na oferta (vazio = comprar tudo)
       const on = !!(window.Online && Online.ativo), quem = S && S.order ? (!on && CMD[nome] && CMD[nome].q === 'mercado' ? ator() : eu()) : -1; // online: sempre quem sou eu
       if (on && !Online.host) { // CONVIDADO: não executa nada aqui; confere e manda ao anfitrião
         const v = Cmd.valida(quem, nome, a);

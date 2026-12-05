@@ -50,7 +50,7 @@ Em *GitHub › Settings › Pages*, deixe **Enforce HTTPS** marcado (o login e o
 
 ## 3. O que publicar no repositório
 
-- **Publicar (tudo que o `index.html` carrega):** `index.html`, `style.css`, `cartas.js`, `config.js`, `estado.js`, `cartas-visual.js`, `consultas.js`, `objetivos.js`, `rodada.js`, `acoes-turno.js`, `acoes-economia.js`, `acoes-plantio.js`, `acoes-mercado.js`, `comandos.js`, `bot.js`, `rede.js`, `dev.js`, `menu.js`, `lobby.js`, `pecas-tela.js`, `visao.js`, `janelas.js`, `tela.js`, `zoom.js`, `mesa.js`, `online.js`, `iniciar.js`, `chat.js`, `tutorial.js` (+ as imagens/ícones que o jogo usa). **Confira sempre contra os `<script src>` do `index.html`**: esta lista já ficou desatualizada uma vez (faltavam `mesa.js` e `chat.js`).
+- **Publicar (tudo que o `index.html` carrega):** `index.html`, `style.css`, `cartas.js`, `config.js`, `estado.js`, `cartas-visual.js`, `consultas.js`, `objetivos.js`, `rodada.js`, `acoes-turno.js`, `acoes-economia.js`, `acoes-plantio.js`, `acoes-mercado.js`, `comandos.js`, `bot.js`, `rede.js`, `dev.js`, `menu.js`, `lobby.js`, `pecas-tela.js`, `visao.js`, `janelas.js`, `tela.js`, `zoom.js`, `mesa.js`, `online.js`, `iniciar.js`, `chat.js`, `tutorial.js`, `guia.js` (+ as imagens/ícones que o jogo usa). **Confira sempre contra os `<script src>` do `index.html`**: esta lista já ficou desatualizada uma vez (faltavam `mesa.js` e `chat.js`).
 - **Não precisa publicar:** os `teste_*.js`, `regras_*.json`, `.md` do plano e da Ficha, `qa.html`, `editor.html`. Não guardam segredo, mas só deixam o site mais confuso; se ficarem no repositório público, qualquer um os lê.
 - **Nunca publique** chave de conta de serviço (arquivo `.json` baixado do Google Cloud). O jogo não usa nenhuma.
 
