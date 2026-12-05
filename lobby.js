@@ -8,6 +8,7 @@
 // Depende de: Rede (rede.js), Menu, menu, mb, mavs (menu.js). Carrega depois de menu.js e rede.js.
 // ========================
 
+if (typeof cid === 'undefined') var cid = () => ''; // segurança: testes que não carregam o codigos.js (ver codigos.js)
 const Lobby = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
   const limpa = n => String(n == null ? '' : n).replace(/[<>&"'`\u0000-\u001f]/g, '').trim().slice(0, 20); // nome seguro (pode ficar vazio)
@@ -24,19 +25,19 @@ const Lobby = (() => {
     aoIniciar: null,    // função(cfg): a Fase 7 define aqui o que fazer quando a partida inicia
 
     // ---------- telas ----------
-    telaCriar() { return `<h2>Criar Sala</h2><label>Seu nome <input id="lbNome" maxlength="20" placeholder="Seu nome"></label>
-      <label>Jogadores na sala (2 a 10, contando bots) <input id="lbVagas" type="number" min="2" max="10" value="4"></label>${mb('Criar sala', 'Lobby.criar()')}${mb('Voltar', "Menu.ir('online')", 'sec')}${mavs}`; },
+    telaCriar() { return `<h2${cid('Online_Txt_CriarSala_01')}>Criar Sala</h2><label>Seu nome <input id="lbNome" maxlength="20" placeholder="Seu nome"${cid('Online_Inp_CriarSala_01')}></label>
+      <label>Jogadores na sala (2 a 10, contando bots) <input id="lbVagas" type="number" min="2" max="10" value="4"${cid('Online_Inp_CriarSala_02')}></label>${mb('Criar sala', 'Lobby.criar()', '', 'Online_Btn_CriarSala_01')}${mb('Voltar', "Menu.ir('online')", 'sec', 'Online_Btn_CriarSala_02')}${mavs}`; },
     telaAchar() { const c = (typeof Rede !== 'undefined' && Rede.convite) || '';
-      return `<h2>Achar Sala</h2>${c ? `<p>Convite para a sala <b>${esc(c)}</b></p>` : ''}<label>Seu nome <input id="nomeSala" maxlength="20" placeholder="Seu nome"></label>
-      <label>Código da sala <input id="cod" maxlength="8" placeholder="Código" value="${esc(c)}" oninput="this.value=this.value.toUpperCase()"></label>${mb('Conectar', 'Lobby.entrar()')}${mb('Voltar', "Menu.ir('online')", 'sec')}${mavs}`; },
+      return `<h2${cid('Online_Txt_AcharSala_01')}>Achar Sala</h2>${c ? `<p${cid('Online_Txt_AcharSala_02')}>Convite para a sala <b>${esc(c)}</b></p>` : ''}<label>Seu nome <input id="nomeSala" maxlength="20" placeholder="Seu nome"${cid('Online_Inp_AcharSala_01')}></label>
+      <label>Código da sala <input id="cod" maxlength="8" placeholder="Código" value="${esc(c)}" oninput="this.value=this.value.toUpperCase()"${cid('Online_Inp_AcharSala_02')}></label>${mb('Conectar', 'Lobby.entrar()', '', 'Online_Btn_AcharSala_01')}${mb('Voltar', "Menu.ir('online')", 'sec', 'Online_Btn_AcharSala_02')}${mavs}`; },
     telaSala() { const host = L.papel === 'host', partilha = typeof navigator !== 'undefined' && navigator.share;
-      return `<h2>Sala <span class="cod" id="lbCod"></span></h2><div class="sala"><div id="lbInfo"></div>${mb('Copiar código', "Lobby.copiar('cod')", 'sec')}${mb('Copiar link de convite', "Lobby.copiar('link')", 'sec')}${partilha ? mb('Compartilhar convite', 'Lobby.compartilha()', 'sec') : ''}</div>
-      <div id="lbLista"></div>
-      ${host ? `<div id="lbCtl"><label>Jogadores na sala (2 a 10, contando bots) <input id="lbVagas" type="number" min="2" max="10" onchange="Lobby.vagas(this.value)"></label>
-        <label>Quem começa <select id="lbQuem" onchange="Lobby.quem=this.value"></select></label>
-        <button class="mb" id="lbIniciar" onclick="Lobby.iniciar()">Iniciar partida</button>${mb('Fechar sala', 'Lobby.fechar()', 'sec')}</div>`
-        : `<p id="lbEspera">Aguardando o anfitrião iniciar a partida…</p><div id="lbSair">${mb('Sair da sala', 'Lobby.sair()', 'sec')}</div>`}
-      <p id="lbFim" class="mavs"></p>${mavs}`; },
+      return `<h2${cid('Online_Txt_Sala_01')}>Sala <span class="cod" id="lbCod"></span></h2><div class="sala"><div id="lbInfo"${cid('Online_Txt_Sala_02')}></div>${mb('Copiar código', "Lobby.copiar('cod')", 'sec', 'Online_Btn_Sala_01')}${mb('Copiar link de convite', "Lobby.copiar('link')", 'sec', 'Online_Btn_Sala_02')}${partilha ? mb('Compartilhar convite', 'Lobby.compartilha()', 'sec', 'Online_Btn_Sala_03') : ''}</div>
+      <div id="lbLista"${cid('Online_Lst_Sala_01')}></div>
+      ${host ? `<div id="lbCtl"><label>Jogadores na sala (2 a 10, contando bots) <input id="lbVagas" type="number" min="2" max="10" onchange="Lobby.vagas(this.value)"${cid('Online_Inp_Sala_01')}></label>
+        <label>Quem começa <select id="lbQuem" onchange="Lobby.quem=this.value"${cid('Online_Sel_Sala_01')}></select></label>
+        <button class="mb" id="lbIniciar" onclick="Lobby.iniciar()"${cid('Online_Btn_Sala_07')}>Iniciar partida</button>${mb('Fechar sala', 'Lobby.fechar()', 'sec', 'Online_Btn_Sala_08')}</div>`
+        : `<p id="lbEspera"${cid('Online_Txt_Sala_03')}>Aguardando o anfitrião iniciar a partida…</p><div id="lbSair">${mb('Sair da sala', 'Lobby.sair()', 'sec', 'Online_Btn_Sala_09')}</div>`}
+      <p id="lbFim" class="mavs"${cid('Online_Txt_Sala_04')}></p>${mavs}`; },
 
     // ---------- desenho dinâmico (só o que muda; os campos de digitar não são refeitos) ----------
     pinta() {
@@ -44,8 +45,8 @@ const Lobby = (() => {
       const host = L.papel === 'host', vagas = L.meta ? L.meta.vagas : 0, lista = ordena(L.lista), livres = Math.max(0, vagas - lista.length);
       if (el('lbCod')) el('lbCod').textContent = (typeof Rede !== 'undefined' && Rede.codigo) || '';
       if (el('lbInfo')) el('lbInfo').textContent = `Jogadores: ${lista.length}/${vagas || '?'}`;
-      const linhas = lista.map((j, i) => `<div class="lbj"><span class="pt ${j.bot || j.online ? 'on' : 'off'}" title="${j.bot || j.online ? 'online' : 'offline'}"></span><b>${esc(j.nome)}</b><small>${j.uid === (L.meta && L.meta.host) ? 'anfitrião' : j.bot ? (j.bot === 'facil' ? '🤖 bot fácil' : '🤖 bot normal') : ''}${j.uid === Rede.uid ? ' · você' : ''}${!j.bot && !j.online ? ' · offline' : ''}</small>${host && !L.iniciada && j.uid !== Rede.uid ? `<button class="sec" onclick="Lobby.tira(${i})" aria-label="Tirar ${esc(j.nome)}">✕</button>` : ''}</div>`);
-      for (let k = 0; k < livres; k++) linhas.push(`<div class="lbj vazio"><span class="pt off"></span><b>Aguardando jogador…</b>${host && !L.iniciada ? `<button onclick="Lobby.bot('facil')">🤖 Fácil</button><button onclick="Lobby.bot('normal')">🤖 Normal</button>` : ''}</div>`);
+      const linhas = lista.map((j, i) => `<div class="lbj"${cid('Online_Lin_Sala_01', i)}><span class="pt ${j.bot || j.online ? 'on' : 'off'}" title="${j.bot || j.online ? 'online' : 'offline'}"></span><b>${esc(j.nome)}</b><small>${j.uid === (L.meta && L.meta.host) ? 'anfitrião' : j.bot ? (j.bot === 'facil' ? '🤖 bot fácil' : '🤖 bot normal') : ''}${j.uid === Rede.uid ? ' · você' : ''}${!j.bot && !j.online ? ' · offline' : ''}</small>${host && !L.iniciada && j.uid !== Rede.uid ? `<button class="sec" onclick="Lobby.tira(${i})" aria-label="Tirar ${esc(j.nome)}"${cid('Online_Btn_Sala_04', i)}>✕</button>` : ''}</div>`);
+      for (let k = 0; k < livres; k++) linhas.push(`<div class="lbj vazio"${cid('Online_Lin_Sala_02')}><span class="pt off"></span><b>Aguardando jogador…</b>${host && !L.iniciada ? `<button onclick="Lobby.bot('facil')"${cid('Online_Btn_Sala_05')}>🤖 Fácil</button><button onclick="Lobby.bot('normal')"${cid('Online_Btn_Sala_06')}>🤖 Normal</button>` : ''}</div>`);
       if (el('lbLista')) el('lbLista').innerHTML = linhas.join('');
       if (host) {
         const v = el('lbVagas'); if (v && (typeof document === 'undefined' || document.activeElement !== v)) v.value = vagas;

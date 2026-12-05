@@ -9,6 +9,7 @@
 // Depende de: Rede (rede.js: enviarChat, aoChat, aoJogadores, aoMudos, silenciar, apagarChat, naSala, codigo, uid, ehHost).
 // ========================
 
+if (typeof cid === 'undefined') var cid = () => ''; // segurança: testes que não carregam o codigos.js (ver codigos.js)
 const Chat = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
   const limpa = t => String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -81,14 +82,14 @@ const Chat = (() => {
     // ---------- tela ----------
     cria() {
       if (!document.getElementById('onl-chat-css')) { const st = document.createElement('style'); st.id = 'onl-chat-css'; st.textContent = CSS; (document.head || document.body).appendChild(st); }
-      if (!document.getElementById('onl-chatbtn')) { const b = document.createElement('button'); b.id = 'onl-chatbtn'; b.setAttribute('aria-label', 'Chat da sala'); b.onclick = () => C.alterna(); document.body.appendChild(b); }
-      if (!document.getElementById('onl-chat')) { const p = document.createElement('div'); p.id = 'onl-chat'; p.style.display = 'none'; document.body.appendChild(p); }
+      if (!document.getElementById('onl-chatbtn')) { const b = document.createElement('button'); b.id = 'onl-chatbtn'; b.setAttribute('aria-label', 'Chat da sala'); b.setAttribute('data-id', 'Online_Btn_Chat_01'); b.onclick = () => C.alterna(); document.body.appendChild(b); }
+      if (!document.getElementById('onl-chat')) { const p = document.createElement('div'); p.id = 'onl-chat'; p.setAttribute('data-id', 'Online_Win_Chat_01'); p.style.display = 'none'; document.body.appendChild(p); }
     },
     alterna() { if (C.aberto) C.fecha(); else C.abre(); },
     abre() {
       const p = document.getElementById('onl-chat'); if (!p) return; C.aberto = true; C.naoLidas = 0;
-      p.innerHTML = `<div class="chTopo"><b>💬 Chat da sala</b><button onclick="Chat.fecha()" aria-label="Fechar o chat">✕</button></div><div id="chatMudos"></div><div id="chatLista"></div><div id="chatNota"></div>
-        <div class="chForm"><input id="chatTxt" maxlength="${C.MAX}" autocomplete="off" enterkeyhint="send" onkeydown="if(event.key==='Enter')Chat.envia()"><button onclick="Chat.envia()">Enviar</button></div>`;
+      p.innerHTML = `<div class="chTopo"><b${cid('Online_Txt_Chat_01')}>💬 Chat da sala</b><button onclick="Chat.fecha()" aria-label="Fechar o chat"${cid('Online_Btn_Chat_02')}>✕</button></div><div id="chatMudos"${cid('Online_Lst_Chat_02')}></div><div id="chatLista"${cid('Online_Lst_Chat_01')}></div><div id="chatNota"${cid('Online_Txt_Chat_02')}></div>
+        <div class="chForm"><input id="chatTxt" maxlength="${C.MAX}" autocomplete="off" enterkeyhint="send" onkeydown="if(event.key==='Enter')Chat.envia()"${cid('Online_Inp_Chat_01')}><button onclick="Chat.envia()"${cid('Online_Btn_Chat_03')}>Enviar</button></div>`;
       p.style.display = 'flex'; C.teclado(p); C.pinta(); const l = document.getElementById('chatLista'); if (l) l.scrollTop = l.scrollHeight;
     },
     fecha() {
@@ -102,16 +103,16 @@ const Chat = (() => {
     htmlLista() {
       if (!C.msgs.length) return '<i>Nenhuma mensagem ainda.</i>';
       const host = C.souHost();
-      return C.msgs.map(m => `<div class="cm${m.de === Rede.uid ? ' eu' : ''}"><b>${esc(m.nome)}</b>${host && m.de !== Rede.uid ? `<button class="cs" onclick="Chat.silencia('${esc(m.de)}')" title="Silenciar ${esc(m.nome)}" aria-label="Silenciar ${esc(m.nome)}">${C.mudos[m.de] ? '🔊' : '🔇'}</button>` : ''}<span>${esc(m.txt)}</span></div>`).join('');
+      return C.msgs.map(m => `<div class="cm${m.de === Rede.uid ? ' eu' : ''}"${cid('Online_Lin_Chat_01', m.id)}><b>${esc(m.nome)}</b>${host && m.de !== Rede.uid ? `<button class="cs" onclick="Chat.silencia('${esc(m.de)}')" title="Silenciar ${esc(m.nome)}" aria-label="Silenciar ${esc(m.nome)}"${cid('Online_Btn_Chat_04')}>${C.mudos[m.de] ? '🔊' : '🔇'}</button>` : ''}<span>${esc(m.txt)}</span></div>`).join('');
     },
     htmlMudos() {
       const ids = Object.keys(C.mudos);
       if (C.euMudo()) return '🔇 O anfitrião silenciou você.';
       if (!C.souHost() || !ids.length) return '';
-      return '🔇 Silenciados: ' + ids.map(u => `${esc(C.nomes[u] || '?')} <button class="cs" onclick="Chat.silencia('${esc(u)}')" aria-label="Liberar ${esc(C.nomes[u] || '')}">✕</button>`).join(' ');
+      return '🔇 Silenciados: ' + ids.map(u => `${esc(C.nomes[u] || '?')} <button class="cs" onclick="Chat.silencia('${esc(u)}')" aria-label="Liberar ${esc(C.nomes[u] || '')}"${cid('Online_Btn_Chat_05')}>✕</button>`).join(' ');
     },
     pinta() {
-      const b = document.getElementById('onl-chatbtn'); if (b) b.innerHTML = '💬' + (C.naoLidas ? `<span class="chatBadge">${C.naoLidas > 99 ? '99+' : C.naoLidas}</span>` : '');
+      const b = document.getElementById('onl-chatbtn'); if (b) b.innerHTML = '💬' + (C.naoLidas ? `<span class="chatBadge"${cid('Online_Txt_Chat_03')}>${C.naoLidas > 99 ? '99+' : C.naoLidas}</span>` : '');
       if (!C.aberto) return;
       const l = document.getElementById('chatLista'); if (l) { const fim = l.scrollHeight - l.scrollTop - l.clientHeight < 40; l.innerHTML = C.htmlLista(); if (fim) l.scrollTop = l.scrollHeight; }
       const m = document.getElementById('chatMudos'); if (m) m.innerHTML = C.htmlMudos();

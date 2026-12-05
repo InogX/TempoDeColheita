@@ -9,6 +9,7 @@
 // Depende de: S, me, eu, sees, nm, nMao, usados, lojaDe, buyPrice, cardHTML, evDesc, done, A, Online, Bot, UI (outros arquivos); CSS: bloco "12. MESA" do style.css. Carrega depois de zoom.js.
 // ========================
 
+if (typeof cid === 'undefined') var cid = () => ''; // segurança: testes que não carregam o codigos.js (ver codigos.js)
 const Mesa = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
   const lerPref = (k, pad) => { try { const v = localStorage.getItem(k); return v == null ? pad : v; } catch (e) { return pad; } };
@@ -54,7 +55,7 @@ const Mesa = (() => {
 
     // ---------- peças ----------
     baralho(k) { const a = M.baralhoArte(k), n = M.dkN(k);
-      return `<div class="ms-baralho${k === 'campo' ? ' h' : ''}" style="${a.st}" title="${esc(a.nome)}: ${n == null ? '?' : n} carta(s)">${a.img ? '' : LETRA[k]}<small>${n == null ? '?' : n}</small></div>`; },
+      return `<div class="ms-baralho${k === 'campo' ? ' h' : ''}"${cid('Comum_Crd_Mesa_01', k)} style="${a.st}" title="${esc(a.nome)}: ${n == null ? '?' : n} carta(s)">${a.img ? '' : LETRA[k]}<small>${n == null ? '?' : n}</small></div>`; },
     comArte() { const A = M.arte(), r = M.baralhoArte('plantacao'); return okImg(A.versoMao) || !!r.img; }, // há imagem de verso para a mão?
     mao(cnt, compacto) { if (compacto) return `<div class="ms-mao c"><small>🃏 ${cnt}</small></div>`; // zona pequena (mesa de 9 ou 10): só o número
       const n = Math.min(cnt, M.comArte() ? 5 : 8), st = M.versoMao();
@@ -62,24 +63,24 @@ const Mesa = (() => {
     zona(seat, c, lado) {
       const { n, eu0, p } = c, i = M.quem(seat, n, eu0), q = S.players[i], eh = p != null && i === eu0, vis = eh || sees(p, q), vez = S.order && S.order[S.t] === i && !q.out;
       const nome = `${seat}. ${esc(q.n)}${q.bot ? ' 🤖' : ''}${q.out ? ' ☠' : ''}${!eh && vis && !q.out ? ' 👁' : ''}${vez ? ' ▶' : ''}`;
-      if (q.out) return `<div class="ms-zona ms-out" data-i="${i}" onclick="A.view(${i})"><b>${nome}</b><div class="ms-eli">eliminado</div></div>`;
+      if (q.out) return `<div class="ms-zona ms-out" data-i="${i}" onclick="A.view(${i})"${cid('Comum_Zon_Mesa_02', i)}><b>${nome}</b><div class="ms-eli">eliminado</div></div>`;
       const cnt = nMao(q), lim = maxFt(lado, n), fs = q.fields || [], resumo = lim === 0, mais = !resumo && fs.length > lim ? fs.length - lim + 1 : 0, mostra = resumo ? [] : fs.slice(0, mais ? lim - 1 : lim);
       const tiles = mostra.map(f => { const u = usados(f), pl = vis && f.plots && f.plots.length ? `<small>${f.plots.map(x => esc(CROPS[x.c.crop] ? CROPS[x.c.crop].slice(0, 1) : '?') + (x.c.nivel || 1)).join(' ')}</small>` : '';
         return `<span class="ms-ft${u >= f.c.slots ? ' cheio' : ''}" title="${esc(nm(f.c))}: ${u} de ${f.c.slots} vagas usadas">${u}/${f.c.slots}${pl}</span>`; }).join('') + (mais > 0 ? `<span class="ms-ft ms-mais">+${mais}</span>` : '') + (resumo ? `<span class="ms-ft ms-sum" title="${fs.length} campo(s): ${fs.reduce((a, f) => a + usados(f), 0)} de ${fs.reduce((a, f) => a + f.c.slots, 0)} vagas usadas">${fs.length} 🌾 ${fs.reduce((a, f) => a + usados(f), 0)}/${fs.reduce((a, f) => a + f.c.slots, 0)}</span>` : '');
       const din = vis && q.coins != null ? `<div class="ms-din">💰 ${q.coins}${q.debt ? ' · dív. ' + q.debt : ''}</div>` : '';
       const est = vis && q.res ? K.filter(k => (q.res[k] || 0) > 0).map(k => esc(CROPS[k].slice(0, 2)) + ' ' + q.res[k]).join(' · ') : '';
-      return `<div class="ms-zona${vez ? ' vez' : ''}${eh ? ' ms-eu' : ''}" data-i="${i}" onclick="A.view(${i})"><b>${nome}</b>
+      return `<div class="ms-zona${vez ? ' vez' : ''}${eh ? ' ms-eu' : ''}" data-i="${i}" onclick="A.view(${i})"${cid('Comum_Zon_Mesa_01', i)}><b>${nome}</b>
         <div class="ms-lin">${M.mao(cnt, resumo)}<div class="ms-fts">${tiles || '<small>sem campos</small>'}</div></div>${din}${est ? `<div class="ms-est">${est}</div>` : ''}${eh ? fluxoHTML(q) : ''}</div>`; },
 
     painelHTML(vez, p) {
-      if (M.painel === 'reg') { const ie = vez.bot ? vez : p;
-        return `<div class="ms-ph"><b>📜 Registro</b><button onclick="Mesa.alterna(null)" aria-label="Fechar">✕</button></div>
+      if (M.painel === 'reg') { const ie = p; // só o evento individual de quem olha (no jogo local, na vez de um bot, p é null: "—")
+        return `<div class="ms-ph"><b${cid('Comum_Txt_RegistroMesa_01')}>📜 Registro</b><button onclick="Mesa.alterna(null)" aria-label="Fechar"${cid('Comum_Btn_RegistroMesa_02')}>✕</button></div>
           <b>Evento Geral Ativo</b>${S.ev.map(e => `<div>${esc(nm(e.c))}: ${evDesc(e)} (${e.left} rod.)</div>`).join('') || '<div>—</div>'}
-          <b>Evento Individual Ativo${vez.bot ? ' (' + esc(vez.n) + ')' : ''}</b><div>${!S.hide && ie.ind ? esc(nm(ie.ind)) + ': ' + desc(ie.ind) : '—'}</div>
-          <b>Registro</b><div class="ms-log">${logDe(p ? eu() : null).map(esc).join('<br>')}</div>`; }
-      if (M.painel === 'cfg') return `<div class="ms-ph"><b>⚙ Mesa</b><button onclick="Mesa.alterna(null)" aria-label="Fechar">✕</button></div>
-          <p><button onclick="Mesa.opcao('gira')">Girar a mesa no celular em pé: ${M.giraOn() ? 'sim' : 'não'}</button></p>
-          <p><button onclick="Mesa.opcao('mesa')">Usar a tela simples (sem mesa)</button></p><small>Só vale neste aparelho.</small>`;
+          <b>Evento Individual Ativo</b><div>${!S.hide && ie && ie.ind ? esc(nm(ie.ind)) + ': ' + desc(ie.ind) : '—'}</div>
+          <b>Registro</b><div class="ms-log"${cid('Comum_Txt_RegistroMesa_02')}>${logDe(p ? eu() : null).map(esc).join('<br>')}</div>`; }
+      if (M.painel === 'cfg') return `<div class="ms-ph"><b${cid('Comum_Txt_OpcoesMesa_01')}>⚙ Mesa</b><button onclick="Mesa.alterna(null)" aria-label="Fechar"${cid('Comum_Btn_OpcoesMesa_02')}>✕</button></div>
+          <p><button onclick="Mesa.opcao('gira')"${cid('Comum_Btn_OpcoesMesa_03')}>Girar a mesa no celular em pé: ${M.giraOn() ? 'sim' : 'não'}</button></p>
+          <p><button onclick="Mesa.opcao('mesa')"${cid('Comum_Btn_OpcoesMesa_04')}>Usar a tela simples (sem mesa)</button></p><small>Só vale neste aparelho.</small>`;
       return '';
     },
 
@@ -89,22 +90,22 @@ const Mesa = (() => {
       const feito = obs ? false : (!host ? S.extra && S.extra.feito : done(p));
       const portrait = typeof matchMedia === 'function' && matchMedia('(orientation: portrait)').matches;
       M.visivel = true; try { document.body.classList.add('ms-on'); document.body.classList.toggle('ms-gira', !!(portrait && M.giraOn())); } catch (e) { /* sem importância */ }
-      const loja = obs || p.out ? '' : (lojaDe(p) || []).map(k => `<div class="ms-cp">${cardHTML(k)}<b>${k.trava ? '🔒 ' : ''}${buyPrice(p, k) || 'Grátis'}</b></div>`).join('');
-      const evs = S.ev.map(e => `<div class="ms-ev">${esc(nm(e.c))} · ${e.left} rod.</div>`).join('');
-      const pn = M.painelHTML(vez, p);
+      const loja = obs || p.out ? '' : (lojaDe(p) || []).map((k, li) => `<div class="ms-cp"${cid('Online_Crd_Mesa_02', li)}>${cardHTML(k)}<b>${k.trava ? '🔒 ' : ''}${buyPrice(p, k) || 'Grátis'}</b></div>`).join('');
+      const evs = S.ev.map(e => `<div class="ms-ev"${cid('Comum_Txt_Mesa_03')}>${esc(nm(e.c))} · ${e.left} rod.</div>`).join('');
+      const pn = M.painelHTML(vez, p), cT = cid('Comum_Txt_Mesa_02'), cF = cid('Comum_Lst_Mesa_01'); // cT = a dica da área central e cF = a fila do centro (o mesmo lugar, com textos/conteúdos que se alternam)
       const [zw, sw] = largura(n);
-      return `<div class="ms-cena"><div class="ms-palco"><div class="ms-mesa" style="${M.fundo()};--zw:${zw};--sw:${sw}">
+      return `<div class="ms-cena"${cid('Comum_Tela_Mesa_01')}><div class="ms-palco"><div class="ms-mesa" style="${M.fundo()};--zw:${zw};--sw:${sw}">
         <div class="ms-topo">${a.topo.map(s => M.zona(s, c, 'topo')).join('')}</div>
         <div class="ms-meio"><div class="ms-lado ms-esq">${a.esq.map(s => M.zona(s, c, 'lado')).join('')}</div>
           <div class="ms-centro">${M.baralho('campo')}<div class="ms-compra"><div class="ms-ci">
-            <div class="ms-topc"><div class="ms-st">Rodada ${S.round} · vez de <b>${esc(vez.n)}</b>${!obs && p.out ? ' · ☠ você foi eliminado: acompanhe a partida' : ''}${feito ? ' · ✔ seu objetivo está cumprido' : ''}</div>
-            ${obs ? '<div class="ms-t">Vez de um bot: o que cada jogador tem continua escondido</div>' : loja ? '<div class="ms-t">Sua loja de campos (só você vê)</div>' : (p.out ? '' : '<div class="ms-t">Sua loja de campos é sorteada no início do seu turno</div>')}</div>
-            ${obs ? `<div class="ms-fila ms-obs">${logDe(null).slice(-4).map(l => `<div>${esc(l)}</div>`).join('')}</div>` : `<div class="ms-fila" style="--nc:${Math.max(1, (lojaDe(p) || []).length)}">${loja}</div>`}
-            <div class="ms-barra">${obs ? '' : `<button onclick="A.modal('obj')">🎯 Objetivo${feito ? ' ✔' : ''}</button><button onclick="A.modal('mkt')">🤝 Mercado</button>`}<button onclick="Mesa.alterna('reg')">📜 Registro</button><button onclick="Mesa.alterna('cfg')" aria-label="Opções da mesa">⚙</button>${vez.bot && (host || local) ? '<button onclick="Bot.delay = Bot.delay > 300 ? 100 : 700" aria-label="Velocidade do bot">⏩</button>' : ''}<button onclick="A.quit()">Sair</button></div>
+            <div class="ms-topc"><div class="ms-st"${cid('Comum_Txt_Mesa_01')}>Rodada ${S.round} · vez de <b>${esc(vez.n)}</b>${!obs && p.out ? ' · ☠ você foi eliminado: acompanhe a partida' : ''}${feito ? ' · ✔ seu objetivo está cumprido' : ''}</div>
+            ${obs ? `<div class="ms-t"${cT}>Vez de um bot: o que cada jogador tem continua escondido</div>` : loja ? `<div class="ms-t"${cT}>Sua loja de campos (só você vê)</div>` : (p.out ? '' : `<div class="ms-t"${cT}>Sua loja de campos é sorteada no início do seu turno</div>`)}</div>
+            ${obs ? `<div class="ms-fila ms-obs"${cF}>${logDe(null).slice(-4).map(l => `<div>${esc(l)}</div>`).join('')}</div>` : `<div class="ms-fila" style="--nc:${Math.max(1, (lojaDe(p) || []).length)}"${cF}>${loja}</div>`}
+            <div class="ms-barra"${cid('Comum_Lst_Mesa_02')}>${obs ? '' : `<button onclick="A.modal('obj')"${cid('Online_Btn_ObjetivoMesa_01')}>🎯 Objetivo${feito ? ' ✔' : ''}</button><button onclick="A.modal('mkt')"${cid('Online_Btn_MercadoMesa_01')}>🤝 Mercado</button>`}<button onclick="Mesa.alterna('reg')"${cid('Comum_Btn_RegistroMesa_01')}>📜 Registro</button><button onclick="Mesa.alterna('cfg')" aria-label="Opções da mesa"${cid('Comum_Btn_OpcoesMesa_01')}>⚙</button>${vez.bot && (host || local) ? `<button onclick="Bot.delay = Bot.delay > 300 ? 100 : 700" aria-label="Velocidade do bot"${cid('Comum_Btn_VelocidadeMesa_01')}>⏩</button>` : ''}<button onclick="A.quit()"${cid('Comum_Btn_SairMesa_01')}>Sair</button></div>
           </div></div></div>
           <div class="ms-lado ms-dir">${a.dir.map(s => M.zona(s, c, 'lado')).join('')}</div></div>
         <div class="ms-base"><div class="ms-canto">${M.baralho('plantacao')}</div>${a.base.map(s => M.zona(s, c, 'base')).join('')}<div class="ms-canto">${evs}${M.baralho('geral')}${M.baralho('individual')}</div></div>
-        </div>${pn ? `<div class="ms-painel">${pn}</div>` : ''}</div></div>`;
+        </div>${pn ? `<div class="ms-painel"${cid(M.painel === 'reg' ? 'Comum_Win_RegistroMesa_01' : 'Comum_Win_OpcoesMesa_01')}>${pn}</div>` : ''}</div></div>`;
     },
     sai() { if (!M.visivel) return; M.visivel = false; try { document.body.classList.remove('ms-on'); document.body.classList.remove('ms-gira'); } catch (e) { /* sem importância */ } },
 
