@@ -36,7 +36,7 @@ function menu() {
   else if (T === 'sala') h = Lobby.telaSala();
   else if (T === 'espera') h = `<h2${cid('Online_Txt_Espera_01')}>🌾 Partida iniciando…</h2><p${cid('Online_Txt_Espera_02')}>Aguardando o anfitrião enviar o jogo.</p>${mb('Sair', 'A.quit()', 'sec', 'Online_Btn_Espera_01')}`; // convidado, entre o fim do lobby e a primeira visão (online.js)
   else if (T === 'tutorial') h = Tutorial.tela(); // telas do tutorial (tutorial.js)
-  else if (T === 'config') h = `<h2${cid('Local_Txt_Config_01')}>Configurações</h2>${cfgHTML()}${typeof Codigos !== 'undefined' && REG.devAtivo ? mb('Ver códigos de interface: ' + (Codigos.ligado() ? 'ligado' : 'desligado'), 'Codigos.alterna();menu()', 'sec', 'Local_Btn_Config_02') : ''}${mb('Voltar', "Menu.ir('local')", 'sec', 'Local_Btn_Config_01')}`;
+  else if (T === 'config') h = `<h2${cid('Local_Txt_Config_01')}>Configurações</h2>${cfgHTML()}${mb('Voltar', "Menu.ir('local')", 'sec', 'Local_Btn_Config_01')}`;
   else h = `<h2${cid('Comum_Txt_Menu_01')}>Menu</h2>${mb('Jogar Online', "Menu.ir('online')", '', 'Comum_Btn_Menu_01')}${mb('Jogar Local', "Menu.ir('local')", '', 'Comum_Btn_Menu_02')}${mb('📖 Como jogar', "Tutorial.abre('main')", 'sec', 'Comum_Btn_Menu_03')}${window.Online && Online.VERSAO ? `<p class="mavs"${cid('Comum_Txt_Menu_02')}><small>Versão ${Online.VERSAO}</small></p>` : ''}`;
   $('#app').innerHTML = `<div class="menu"${cid(TELAS[T] || 'Comum_Tela_Menu_01')}>${h}</div>`;
   if (T === 'novo') names();

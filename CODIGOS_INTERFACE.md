@@ -1,6 +1,6 @@
 # Códigos de interface: lista completa
 
-**285 códigos** em 11 arquivos (etapa 2). Gerada a partir do código; o teste `teste_codigos.js` confere que esta lista e os arquivos dizem a mesma coisa.
+**285 códigos** em 12 arquivos (etapa 2). Gerada a partir do código; o teste `teste_codigos.js` confere que esta lista e os arquivos dizem a mesma coisa.
 
 ## Como ler um código
 
@@ -12,9 +12,9 @@
 - **NN:** número com 2 dígitos, contado dentro de Tipo + Contexto **sem repetir entre modos** (existe `Comum_Btn_Jogo_01` e o Dev é `Local_Btn_Jogo_04`, nunca `Local_Btn_Jogo_01`).
 - **Elemento repetido** (carta da mão, aba de jogador, oferta do Mercado): um código só para o tipo; a instância vai em `data-uid` (posição ou chave do jogo). A tabela indica "(uid = ...)".
 
-## Como usar na versão dev
+## Como usar na versão dev (uKey)
 
-No HTML aparece `data-id="Comum_Btn_Menu_01"`. Em **Jogar Local → Configurações** (só com o modo Dev ligado) há o botão "Ver códigos de interface"; também vale **Alt+Shift+K** no PC. Ligado, **cada botão e cada aba passa a mostrar o próprio código no lugar do texto**. O toque continua funcionando normalmente (o modo não intercepta nada), então o mesmo botão desliga o modo. Campos, listas e janelas não têm texto para trocar e ficam como estão; os campos de digitar e as listas de escolha ganham um contorno roxo. Vale só na aba aberta: fechar a aba desliga. Saída de emergência: abrir o jogo com `?codigos=off` no endereço.
+No HTML aparece `data-id="Comum_Btn_Menu_01"`. Com o modo Dev ligado há um botão **"uKey"** fixo e centralizado no alto, na faixa do título, em **qualquer tela**. Ligado, **cada botão e cada aba passa a mostrar o próprio código no lugar do texto**; o botão uKey fica roxo. O toque continua funcionando normalmente (nada é interceptado), então o mesmo botão desliga. Campos de digitar e listas de escolha ganham um contorno roxo (não têm texto para trocar); janelas, áreas e cartas ficam como estão e estão só nesta lista. No PC vale também **Alt+Shift+K**. Vale só na aba aberta: fechar a aba desliga. Saída de emergência: abrir o jogo com `?codigos=off` no endereço.
 
 ## Regras de estabilidade
 
@@ -31,6 +31,7 @@ No HTML aparece `data-id="Comum_Btn_Menu_01"`. Em **Jogar Local → Configuraç�
 | Código | O que é · onde está |
 |---|---|
 | `Comum_Txt_Topo_01` | Título "🌾 Tempo de Colheita" no alto · `index.html` → `<header>` |
+| `Comum_Btn_Topo_01` | Botão "uKey" fixo e centralizado no alto, em qualquer tela (só com o modo Dev): liga e desliga os códigos nos botões · `codigos.js` → `Codigos.botao()` |
 
 ## Menu principal (Comum)
 
@@ -150,7 +151,6 @@ No HTML aparece `data-id="Comum_Btn_Menu_01"`. Em **Jogar Local → Configuraç�
 | `Local_Inp_Config_02` | Campo "Somar a cada recurso" · `menu.js` → `cfgHTML()` |
 | `Local_Chk_Config_01` | Caixa "ver tudo" · `menu.js` → `cfgHTML()` |
 | `Local_Sel_Config_01` | Lista do objetivo de cada jogador (uid = posição) · `menu.js` → `cfgHTML()` |
-| `Local_Btn_Config_02` | Botão "Ver códigos de interface: ligado/desligado" (só com Dev) · `menu.js` → `menu()` |
 | `Local_Btn_Config_01` | Botão "Voltar" · `menu.js` → `menu()` |
 
 ## Como jogar: telas do tutorial (Comum)
@@ -423,4 +423,8 @@ No HTML aparece `data-id="Comum_Btn_Menu_01"`. Em **Jogar Local → Configuraç�
 
 ## APOSENTADOS
 
-(nenhum)
+Códigos que existiram e foram retirados. Nunca são reaproveitados.
+
+| Código | Era | Retirado porque |
+|---|---|---|
+| `Local_Btn_Config_02` | Botão "Ver códigos de interface" na tela Configurações | virou o botão fixo uKey no alto (`Comum_Btn_Topo_01`) |
