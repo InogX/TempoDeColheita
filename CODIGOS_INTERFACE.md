@@ -14,7 +14,7 @@
 
 ## Como usar na versão dev
 
-No HTML aparece `data-id="Comum_Btn_Menu_01"`. Em **Jogar Local → Configurações** (só com o modo Dev ligado) há o botão "Ver códigos de interface"; também vale **Alt+Shift+K** no PC. Ligado, tudo que tem código ganha contorno roxo; **tocar** num elemento não executa a ação: mostra o código e as áreas ao redor numa faixa no topo e copia o código.
+No HTML aparece `data-id="Comum_Btn_Menu_01"`. Em **Jogar Local → Configurações** (só com o modo Dev ligado) há o botão "Ver códigos de interface"; também vale **Alt+Shift+K** no PC. Ligado, **cada botão e cada aba passa a mostrar o próprio código no lugar do texto**. O toque continua funcionando normalmente (o modo não intercepta nada), então o mesmo botão desliga o modo. Campos, listas e janelas não têm texto para trocar e ficam como estão; os campos de digitar e as listas de escolha ganham um contorno roxo. Vale só na aba aberta: fechar a aba desliga. Saída de emergência: abrir o jogo com `?codigos=off` no endereço.
 
 ## Regras de estabilidade
 

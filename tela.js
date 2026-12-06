@@ -21,7 +21,7 @@ function renderTela() {
   if (S.win) { if (!on) localStorage.removeItem('tc_save');
     return m.innerHTML = `<h2${cid('Comum_Txt_Vitoria_01')}>🏆 ${S.win.n} venceu!</h2><p${cid('Comum_Txt_Vitoria_02')}>${S.win.why}</p><button onclick="A.quit()"${cid('Comum_Btn_Vitoria_01')}>Voltar ao menu</button>`; }
   if (!on) localStorage.setItem('tc_save', JSON.stringify(S)); // o jogo salvo é só do jogo local
-  const vez = cur(), p = me(), mv = vez === p, ie = !on && vez.bot ? null : p; // vez = quem joga agora; p = quem sou eu (no jogo local é o mesmo jogador); mv = é a minha vez (sempre true no jogo local); ie = de quem é o evento individual mostrado (na vez de um bot é o do bot, visível a todos)
+  const vez = cur(), p = me(), mv = vez === p, ie = vez.bot ? (on ? vez : null) : p; // vez = quem joga agora; p = quem sou eu (no jogo local é o mesmo jogador); mv = é a minha vez (sempre true no jogo local); ie = de quem é o evento individual mostrado (na vez de um bot ONLINE é o do bot, visível a todos; no jogo local, na vez do bot, nenhum)
   const evb = `<div id="evb"${EVB_OPEN ? ' class="open"' : ''}${cid('Comum_Lst_Evento_01')}><div class="evh" onclick="EVB_OPEN=!EVB_OPEN;this.parentNode.classList.toggle('open',EVB_OPEN)"${cid('Comum_Btn_Evento_01')}><span>📅 ${S.ev.map(e => nm(e.c)).join(' · ') || 'Sem evento geral ativo'}</span><span class="car">▾</span></div>
     <div class="evc"${cid('Comum_Txt_Evento_01')}><b>Evento Geral Ativo</b>${S.ev.map(e => `<div>${nm(e.c)}: ${evDesc(e)} (${e.left} rod.)</div>`).join('')}
     <b>Evento Individual Ativo</b><div>${!S.hide && ie && ie.ind ? nm(ie.ind) + ': ' + desc(ie.ind) : '—'}</div></div></div>`;
