@@ -1,6 +1,6 @@
 # Códigos de interface: lista completa
 
-**285 códigos** em 12 arquivos (etapa 2). Gerada a partir do código; o teste `teste_codigos.js` confere que esta lista e os arquivos dizem a mesma coisa.
+**283 códigos** em 12 arquivos (etapa 2, ajustada na Fase 18). Gerada a partir do código; o teste `teste_codigos.js` confere que esta lista e os arquivos dizem a mesma coisa.
 
 ## Como ler um código
 
@@ -38,11 +38,13 @@ No HTML aparece `data-id="Comum_Btn_Menu_01"`. Com o modo Dev ligado há um bot�
 | Código | O que é · onde está |
 |---|---|
 | `Comum_Tela_Menu_01` | Raiz da tela do menu principal · `menu.js` → `menu()` |
-| `Comum_Txt_Menu_01` | Título "Menu" · `menu.js` → `menu()` |
-| `Comum_Btn_Menu_01` | Botão "Jogar Online" · `menu.js` → `menu()` |
-| `Comum_Btn_Menu_02` | Botão "Jogar Local" · `menu.js` → `menu()` |
-| `Comum_Btn_Menu_03` | Botão "📖 Como jogar" (abre as telas do tutorial) · `menu.js` → `menu()` |
-| `Comum_Txt_Menu_02` | Número da versão em letras pequenas · `menu.js` → `menu()` |
+| `Comum_Txt_Menu_01` | Título "Menu" (invisível: só para leitor de tela) · `menu.js` → `menu()` |
+| `Comum_Btn_Menu_01` | Botão "Online" · `menu.js` → `menu()` |
+| `Comum_Btn_Menu_02` | Botão "Local" · `menu.js` → `menu()` |
+| `Comum_Btn_Menu_03` | Botão "Como Jogar" (abre as telas de regras do tutorial) · `menu.js` → `menu()` |
+| `Comum_Txt_Menu_02` | Número da versão, no rodapé das telas de menu · `menu.js` → `rodape()` |
+| `Comum_Txt_Titulo_01` | Título grande "Tempo de Colheita" das telas de menu · `menu.js` → `tit()` |
+| `Comum_Txt_Rodape_01` | Rodapé das telas de menu (copyright e versão) · `menu.js` → `rodape()` |
 | `Comum_Txt_Aviso_01` | Linha de aviso (mensagens de erro/aviso) que existe em várias telas de menu e lobby · `menu.js` → constante `mavs` |
 
 ## Jogar Online: menu (Online)
@@ -50,7 +52,7 @@ No HTML aparece `data-id="Comum_Btn_Menu_01"`. Com o modo Dev ligado há um bot�
 | Código | O que é · onde está |
 |---|---|
 | `Online_Tela_MenuOnline_01` | Raiz da tela "Jogar Online" · `menu.js` → `TELAS`/`menu()` |
-| `Online_Txt_MenuOnline_01` | Título "Jogar Online" · `menu.js` → `menu()` |
+| `Online_Txt_MenuOnline_01` | Subtítulo "Modo Online" · `menu.js` → `menu()` |
 | `Online_Btn_MenuOnline_01` | Botão "Criar Sala" · `menu.js` → `menu()` |
 | `Online_Btn_MenuOnline_02` | Botão "Achar Sala" · `menu.js` → `menu()` |
 | `Online_Btn_MenuOnline_03` | Botão "Buscar Partida (em breve)" · `menu.js` → `menu()` |
@@ -63,7 +65,6 @@ No HTML aparece `data-id="Comum_Btn_Menu_01"`. Com o modo Dev ligado há um bot�
 | `Online_Tela_CriarSala_01` | Raiz da tela "Criar Sala" · `menu.js` → `TELAS`/`menu()` |
 | `Online_Txt_CriarSala_01` | Título "Criar Sala" · `lobby.js` → `telaCriar()` |
 | `Online_Inp_CriarSala_01` | Campo "Seu nome" · `lobby.js` → `telaCriar()` |
-| `Online_Inp_CriarSala_02` | Campo "Jogadores na sala (2 a 10)" · `lobby.js` → `telaCriar()` |
 | `Online_Btn_CriarSala_01` | Botão "Criar sala" · `lobby.js` → `telaCriar()` |
 | `Online_Btn_CriarSala_02` | Botão "Voltar" · `lobby.js` → `telaCriar()` |
 
@@ -84,21 +85,20 @@ No HTML aparece `data-id="Comum_Btn_Menu_01"`. Com o modo Dev ligado há um bot�
 | Código | O que é · onde está |
 |---|---|
 | `Online_Tela_Sala_01` | Raiz da tela da sala · `menu.js` → `TELAS`/`menu()` |
-| `Online_Txt_Sala_01` | Título "Sala CÓDIGO" · `lobby.js` → `telaSala()` |
+| `Online_Txt_Sala_01` | Título "Sala: CÓDIGO" · `lobby.js` → `telaSala()` |
 | `Online_Txt_Sala_02` | Contador "Jogadores: n/vagas" · `lobby.js` → `telaSala()` |
 | `Online_Btn_Sala_01` | Botão "Copiar código" · `lobby.js` → `telaSala()` |
 | `Online_Btn_Sala_02` | Botão "Copiar link de convite" · `lobby.js` → `telaSala()` |
 | `Online_Btn_Sala_03` | Botão "Compartilhar convite" (só onde o aparelho compartilha) · `lobby.js` → `telaSala()` |
 | `Online_Lst_Sala_01` | Lista de jogadores da sala · `lobby.js` → `telaSala()` |
 | `Online_Lin_Sala_01` | Linha de um jogador na lista (uid = posição) · `lobby.js` → `pinta()` |
-| `Online_Lin_Sala_02` | Linha de vaga livre "Aguardando jogador…" · `lobby.js` → `pinta()` |
+| `Online_Lin_Sala_02` | Linha de vaga livre "Jogador N" · `lobby.js` → `pinta()` |
 | `Online_Btn_Sala_04` | Botão ✕ que tira um jogador (anfitrião; uid = posição) · `lobby.js` → `pinta()` |
-| `Online_Btn_Sala_05` | Botão "🤖 Fácil" numa vaga livre (anfitrião) · `lobby.js` → `pinta()` |
-| `Online_Btn_Sala_06` | Botão "🤖 Normal" numa vaga livre (anfitrião) · `lobby.js` → `pinta()` |
-| `Online_Inp_Sala_01` | Campo "Jogadores na sala" (anfitrião) · `lobby.js` → `telaSala()` |
+| `Online_Btn_Sala_05` | Botão 🤖 "Adicionar bot fácil" numa vaga livre (anfitrião) · `lobby.js` → `pinta()` |
+| `Online_Btn_Sala_06` | Botão 👾 "Adicionar bot normal" numa vaga livre (anfitrião) · `lobby.js` → `pinta()` |
 | `Online_Sel_Sala_01` | Lista "Quem começa" (anfitrião) · `lobby.js` → `telaSala()`/`pinta()` |
-| `Online_Btn_Sala_07` | Botão "Iniciar partida" (anfitrião) · `lobby.js` → `telaSala()` |
-| `Online_Btn_Sala_08` | Botão "Fechar sala" (anfitrião) · `lobby.js` → `telaSala()` |
+| `Online_Btn_Sala_07` | Botão "Iniciar" (anfitrião) · `lobby.js` → `telaSala()` |
+| `Online_Btn_Sala_08` | Botão "Voltar" do anfitrião: fecha a sala, com confirmação · `lobby.js` → `telaSala()` |
 | `Online_Txt_Sala_03` | Aviso "Aguardando o anfitrião iniciar…" (convidado) · `lobby.js` → `telaSala()` |
 | `Online_Btn_Sala_09` | Botão "Sair da sala" (convidado) · `lobby.js` → `telaSala()` |
 | `Online_Txt_Sala_04` | Linha de mensagem de partida iniciada · `lobby.js` → `telaSala()` |
@@ -117,10 +117,10 @@ No HTML aparece `data-id="Comum_Btn_Menu_01"`. Com o modo Dev ligado há um bot�
 | Código | O que é · onde está |
 |---|---|
 | `Local_Tela_MenuLocal_01` | Raiz da tela "Jogar Local" · `menu.js` → `TELAS`/`menu()` |
-| `Local_Txt_MenuLocal_01` | Título "Jogar Local" · `menu.js` → `menu()` |
+| `Local_Txt_MenuLocal_01` | Subtítulo "Modo Local" · `menu.js` → `menu()` |
 | `Local_Btn_MenuLocal_01` | Botão "Continuar Jogo" (só com jogo salvo) · `menu.js` → `menu()` |
 | `Local_Btn_MenuLocal_02` | Botão "Novo Jogo" · `menu.js` → `menu()` |
-| `Local_Btn_MenuLocal_03` | Botão "🎓 Tutorial (partida guiada)" · `menu.js` → `menu()` |
+| `Local_Btn_MenuLocal_03` | Botão "Tutorial" (abre a partida guiada) · `menu.js` → `menu()` |
 | `Local_Btn_MenuLocal_04` | Botão "Configurações" · `menu.js` → `menu()` |
 | `Local_Btn_MenuLocal_05` | Botão "Voltar" · `menu.js` → `menu()` |
 
@@ -129,14 +129,12 @@ No HTML aparece `data-id="Comum_Btn_Menu_01"`. Com o modo Dev ligado há um bot�
 | Código | O que é · onde está |
 |---|---|
 | `Local_Tela_NovoJogo_01` | Raiz da tela "Novo Jogo" · `menu.js` → `TELAS`/`menu()` |
-| `Local_Txt_NovoJogo_01` | Título "Novo Jogo" · `menu.js` → `menu()` |
-| `Local_Inp_NovoJogo_01` | Campo "Jogadores (2-6)" · `menu.js` → `formJogo()` |
+| `Local_Txt_NovoJogo_01` | Título "Novo Jogo" (invisível: só para leitor de tela) · `menu.js` → `menu()` |
 | `Local_Lst_NovoJogo_01` | Área com as linhas de jogadores · `menu.js` → `formJogo()` |
-| `Local_Lin_NovoJogo_01` | Linha de um jogador: nome + botões de bot (uid = posição) · `menu.js` → `names()` |
-| `Local_Inp_NovoJogo_02` | Campo do nome do jogador (uid = posição) · `menu.js` → `names()` |
-| `Local_Btn_NovoJogo_03` | Botão "🤖 Fácil" do jogador (uid = posição) · `menu.js` → `names()` |
-| `Local_Btn_NovoJogo_04` | Botão "🤖 Normal" do jogador (uid = posição) · `menu.js` → `names()` |
-| `Local_Sel_NovoJogo_01` | Lista "Quem começa" · `menu.js` → `formJogo()`/`names()` |
+| `Local_Lin_NovoJogo_01` | Linha de um jogador (as 10 existem sempre): nome + botões de bot (uid = posição) · `menu.js` → `linhasHTML()` |
+| `Local_Inp_NovoJogo_02` | Campo do nome do jogador (uid = posição) · `menu.js` → `linhasHTML()` |
+| `Local_Btn_NovoJogo_03` | Botão 🤖 "Bot fácil" do jogador (uid = posição) · `menu.js` → `linhasHTML()` |
+| `Local_Btn_NovoJogo_04` | Botão 👾 "Bot normal" do jogador (uid = posição) · `menu.js` → `linhasHTML()` |
 | `Local_Btn_NovoJogo_01` | Botão "Iniciar" · `menu.js` → `menu()` |
 | `Local_Btn_NovoJogo_02` | Botão "Voltar" · `menu.js` → `menu()` |
 
@@ -428,3 +426,7 @@ Códigos que existiram e foram retirados. Nunca são reaproveitados.
 | Código | Era | Retirado porque |
 |---|---|---|
 | `Local_Btn_Config_02` | Botão "Ver códigos de interface" na tela Configurações | virou o botão fixo uKey no alto (`Comum_Btn_Topo_01`) |
+| `Local_Inp_NovoJogo_01` | Campo "Jogadores (2-6)" do Novo Jogo | o Novo Jogo agora mostra sempre as 10 linhas; entra na partida quem tem nome ou bot |
+| `Local_Sel_NovoJogo_01` | Lista "Quem começa" do Novo Jogo | quem começa passou a ser sorteado entre os jogadores |
+| `Online_Inp_CriarSala_02` | Campo "Jogadores na sala (2 a 10)" do Criar Sala | a sala nasce sempre com todas as vagas (10) |
+| `Online_Inp_Sala_01` | Campo "Jogadores na sala" do anfitrião | a sala nasce sempre com todas as vagas (10) |

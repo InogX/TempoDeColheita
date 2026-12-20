@@ -1,0 +1,139 @@
+/* =====================================================================
+   FICHA TÉCNICA: tema.css (Fase 18, visual). Carrega DEPOIS do style.css. Cuida só da APARÊNCIA.
+   Para voltar ao visual anterior: apagar este arquivo e a linha <link rel="stylesheet" href="tema.css"> do index.html.
+   1 Paleta e papéis (estilo "Vetor plano geométrico": só 5 cores; o resto é derivado delas)
+   2 Fontes (arquivos em fonts/; sem eles o navegador usa a fonte do sistema)
+   3 Imagem de fundo das telas de menu (opcional, ver index.html)
+   4 Menus redesenhados: .menu.lay-main / lay-lado / lay-novo / lay-sala (layouts do Paint) e botões, campos e linhas
+   5 Celular em pé e celular deitado
+   As outras telas (jogo, mesa, janelas, tutorial) só mudam de COR, pelas variáveis do item 1; o layout delas ainda é o do style.css.
+   ===================================================================== */
+
+/* ---------- 1. PALETA E PAPÉIS ---------- */
+:root{
+  --creme:#FAF3E0; --verde:#3F6B4F; --amarelo:#E0A526; --laranja:#C9663D; --marinho:#243447;   /* as 5 cores da HUD: trocar só aqui */
+  --fonte-titulo:"Fredoka","Nunito",system-ui,sans-serif; --fonte-texto:"Nunito",system-ui,sans-serif;
+  /* papéis lidos pelo style.css (claro) */
+  --bg:var(--creme); --box:color-mix(in srgb,#fff 55%,var(--creme)); --ink:var(--marinho);
+  --line:color-mix(in srgb,var(--marinho) 22%,var(--creme)); --acc:var(--verde);
+  --destaque:var(--amarelo); --alerta:var(--laranja);
+  --fundo-imagem:none; --fundo-veu:0%;   /* imagem de fundo dos menus e quanto a cor do tema a cobre (0% = imagem pura) */
+}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){
+  --bg:color-mix(in srgb,#000 28%,var(--marinho)); --box:var(--marinho); --ink:var(--creme);
+  --line:color-mix(in srgb,var(--creme) 26%,var(--marinho))}}
+:root[data-tema="escuro"]{   /* força o escuro (ex.: <html data-tema="escuro">) */
+  --bg:color-mix(in srgb,#000 28%,var(--marinho)); --box:var(--marinho); --ink:var(--creme);
+  --line:color-mix(in srgb,var(--creme) 26%,var(--marinho))}
+
+/* ---------- 2. FONTES ---------- */
+@font-face{font-family:"Fredoka";src:url("fonts/Fredoka-Variable.woff2") format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Nunito";src:url("fonts/Nunito-Variable.woff2") format("woff2");font-weight:200 1000;font-style:normal;font-display:swap}
+body{font-family:var(--fonte-texto)}
+h1,h2,h3,button.mb{font-family:var(--fonte-titulo)}
+
+/* ---------- 3. IMAGEM DE FUNDO (só nas telas de menu redesenhadas) ---------- */
+body:has(.menu[class*="lay-"])::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--fundo-imagem) center/cover no-repeat}
+body:has(.menu[class*="lay-"])::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--bg) var(--fundo-veu),transparent)}
+
+/* ---------- 4. MENUS REDESENHADOS ---------- */
+main:has(.menu[class*="lay-"]){max-width:none;padding:0}
+body:has(.menu[class*="lay-"]) header{display:none}
+body:has(.menu[class*="lay-"]){overflow-x:clip}   /* o style.css põe overflow-x:hidden no body, o que o torna um "quadro de rolagem" e impede o sticky dos botões; clip corta igual sem isso */
+.menu[class*="lay-"]{max-width:none;margin:0;min-height:100vh;min-height:100dvh;padding:clamp(14px,3vw,40px) clamp(16px,5vw,64px);display:grid;gap:clamp(8px,2vh,24px) clamp(16px,4vw,56px);align-content:stretch}
+.mnome{font:700 clamp(2rem,5.2vw,4.2rem)/1.05 var(--fonte-titulo);color:var(--ink)}
+.msub{margin:.15em 0 0;font:600 clamp(1.25rem,3vw,2.2rem)/1.15 var(--fonte-titulo);color:var(--ink);text-align:center}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* só para leitor de tela */
+.mrod{margin:0;align-self:end;text-align:right;font-size:.78rem;font-weight:700;opacity:.85}
+.mver{opacity:.8}
+.menu[class*="lay-"] .mavs{min-height:1.4em;margin:8px 0;text-align:center;font-weight:700}
+
+/* layout A: tela principal (botões à esquerda, título no alto à direita) */
+.lay-main{grid-template-columns:minmax(14rem,26rem) 1fr;grid-template-rows:1fr auto;grid-template-areas:"col tit" "rod rod"}
+.lay-main .mtit{grid-area:tit;justify-self:end;align-self:start;text-align:right}
+.lay-main .mcol{grid-area:col;align-self:center}
+.lay-main .mrod,.lay-lado .mrod{grid-area:rod}   /* só estes dois layouts têm a área "rod" */
+/* layout B: Online, Local, Criar e Achar sala (título e subtítulo à esquerda, botões à direita) */
+.lay-lado{grid-template-columns:1fr minmax(14rem,26rem);grid-template-rows:1fr auto;grid-template-areas:"tit col" "rod rod"}
+.lay-lado .mtit{grid-area:tit;justify-self:start;align-self:start;display:grid;justify-items:center}
+.lay-lado .mcol{grid-area:col;align-self:center}
+/* layouts C e D: Novo Jogo e Sala (tudo centralizado, lista em 2 colunas) */
+.menu.lay-novo,.menu.lay-sala{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}   /* pilha vertical (em grade o sticky dos botões não funciona) */
+.lay-novo .mtit,.lay-sala .mtit{display:grid;justify-items:center;text-align:center}
+.lay-novo .mrod,.lay-sala .mrod{align-self:stretch;margin-top:auto}
+.nlista{width:min(100%,64rem);column-count:2;column-gap:clamp(24px,5vw,72px);column-rule:3px dashed color-mix(in srgb,var(--ink) 55%,transparent)}   /* 10 vagas: 5 + 5, com o tracejado no meio */
+.macoes{display:grid;gap:4px;width:min(100%,20rem)}
+.lay-sala .sala{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;border:0;background:none;padding:0;margin:0;width:100%}
+.lay-sala #lbInfo{flex:1 0 100%;text-align:center;font-weight:700}
+.menu.lay-sala .sala .mb{width:auto;margin:0;min-height:48px;font-size:1.05rem;padding:6px 16px;box-shadow:0 4px 0 var(--ink)}
+.lay-sala .cod{font:700 1em var(--fonte-titulo);letter-spacing:.14em}
+.lay-sala #lbCtl{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"q q" "v i";gap:4px 16px;width:min(100%,38rem);align-items:center}
+.lay-sala #lbCtl .lquem{grid-area:q;display:flex;gap:10px;align-items:center;justify-content:center;font:700 1.15rem var(--fonte-titulo)}
+.lay-sala #lbCtl .lquem select{width:auto;min-width:12rem}
+.lay-sala #lbIniciar{grid-area:i}
+.lay-sala #lbCtl .mb.sec{grid-area:v}
+.lay-sala #lbSair,.lay-sala #lbEspera{width:min(100%,20rem);text-align:center;margin:0}
+.mcol label{display:grid;gap:6px;margin:10px 0;font:700 1.1rem var(--fonte-titulo)}
+
+/* botões grandes: contorno grosso e cantos redondos, como no layout; "pri" = principal (verde), "sec" = Voltar */
+.menu[class*="lay-"] .mb{display:block;width:100%;min-height:56px;margin:12px 0;padding:8px 18px;font:600 1.3rem/1.2 var(--fonte-titulo);color:var(--ink);background:var(--box);border:4px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s,background .12s}
+.menu[class*="lay-"] .mb:hover{background:color-mix(in srgb,var(--verde) 16%,var(--box));opacity:1}
+.menu[class*="lay-"] .mb:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.menu[class*="lay-"] .mb.pri{background:var(--verde);color:var(--creme)}
+.menu[class*="lay-"] .mb.pri:hover{background:color-mix(in srgb,var(--verde) 85%,#000)}
+.menu[class*="lay-"] .mb.sec{background:transparent;color:var(--ink)}
+.menu[class*="lay-"] .mb.wip{opacity:.6;border-style:dashed}
+.menu[class*="lay-"] .mb:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.menu[class*="lay-"] .mb small{font:600 .7em var(--fonte-texto);opacity:.85}
+.menu[class*="lay-"] :is(.mb,input,select,.bb):focus-visible{outline:4px solid var(--amarelo);outline-offset:2px}
+/* campos de texto e listas */
+.menu[class*="lay-"] :is(input:not([type=hidden]),select){width:100%;min-height:48px;margin:0;padding:6px 14px;font:600 1.15rem var(--fonte-texto);color:var(--ink);background:var(--box);border:3px solid var(--ink);border-radius:18px;text-align:center}
+.menu[class*="lay-"] .nm::placeholder{color:color-mix(in srgb,var(--ink) 55%,transparent)}
+/* linha de jogador (Novo Jogo e Sala): nome + dois botões de bot */
+.nmrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin:0 0 10px;break-inside:avoid}
+.menu[class*="lay-"] .bb{display:grid;place-items:center;width:48px;min-height:48px;margin:0;padding:0;font-size:1.5rem;line-height:1;color:var(--ink);border:3px solid var(--ink);border-radius:16px;background:var(--box);cursor:pointer;filter:grayscale(.5);opacity:.9}
+.menu[class*="lay-"] .bb[data-n="facil"]{background:color-mix(in srgb,var(--ink) 10%,var(--box))}
+.menu[class*="lay-"] .bb[data-n="normal"]{background:color-mix(in srgb,var(--laranja) 22%,var(--box))}
+.menu[class*="lay-"] .bb.on{filter:none;opacity:1;box-shadow:0 3px 0 var(--ink)}
+.menu[class*="lay-"] .bb.on[data-n="facil"]{background:var(--verde)}
+.menu[class*="lay-"] .bb.on[data-n="normal"]{background:var(--laranja)}
+.menu[class*="lay-"] .lbj{display:flex;align-items:center;gap:8px;min-height:50px;margin:0 0 10px;padding:4px 10px;border:3px solid var(--ink);border-radius:18px;background:var(--box);break-inside:avoid}
+.menu[class*="lay-"] .lbj b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 1.15rem var(--fonte-texto);text-align:center}
+.menu[class*="lay-"] .lbj .bb{width:40px;min-height:40px;font-size:1.25rem;border-width:2px;border-radius:12px}   /* botões de bot nas vagas livres da sala (menores que os do Novo Jogo) */
+.menu[class*="lay-"] .lbj.vazio{border-style:dashed}
+.menu[class*="lay-"] .lbj.vazio b{opacity:.55}
+.menu[class*="lay-"] .lbj small{opacity:.8}
+.menu[class*="lay-"] .lbj .pt{background:color-mix(in srgb,var(--ink) 40%,var(--box))}
+.menu[class*="lay-"] .lbj .pt.on{background:var(--verde)}
+.menu[class*="lay-"] .lbj>button:not(.bb){min-height:36px;margin:0;padding:2px 10px;background:var(--laranja);color:var(--creme);border:2px solid var(--ink);border-radius:12px}
+
+/* ---------- 5. CELULAR ---------- */
+@media (max-width:760px),(orientation:portrait) and (max-width:900px){   /* em pé: uma coluna só */
+  .lay-main,.lay-lado{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"tit" "col" "rod";justify-items:center}
+  .lay-main .mtit,.lay-lado .mtit{justify-self:center;text-align:center}
+  .menu[class*="lay-"] .mcol{width:min(100%,26rem);align-self:start}
+  .nlista{column-count:1}
+  .menu[class*="lay-"] .mrod{text-align:center;justify-self:center}
+  .lay-sala #lbCtl{grid-template-columns:1fr;grid-template-areas:"q" "i" "v"}
+  .lay-novo .macoes,.lay-sala #lbCtl{position:sticky;bottom:0;padding:8px 0;background:linear-gradient(transparent,var(--bg) 22%)}   /* Iniciar e Voltar sempre à vista com a lista rolando */
+}
+@media (max-height:520px) and (min-width:600px){   /* celular deitado: tudo mais compacto (duas colunas continuam) */
+  .menu[class*="lay-"]{padding:8px 20px;gap:4px 20px;min-height:0}
+  .mnome{font-size:clamp(1.3rem,3.6vw,2rem)}
+  .msub{font-size:1.05rem}
+  .menu[class*="lay-"] .mb{min-height:42px;margin:6px 0;padding:4px 12px;font-size:1.05rem;border-width:3px;box-shadow:0 3px 0 var(--ink)}
+  .menu[class*="lay-"] :is(input:not([type=hidden]),select){min-height:38px;font-size:1rem;border-width:2px}
+  .menu[class*="lay-"] .bb{width:38px;min-height:38px;font-size:1.2rem;border-width:2px}
+  .nmrow,.menu[class*="lay-"] .lbj{margin-bottom:5px;min-height:40px}
+  .nmrow{gap:6px}
+  .macoes{grid-template-columns:1fr 1fr;width:min(100%,28rem);gap:12px}
+  .menu.lay-sala .sala .mb{min-height:38px;font-size:.95rem;padding:2px 12px}
+  .lay-sala #lbCtl{grid-template-columns:auto 1fr 1fr;grid-template-areas:"q v i";gap:4px 12px;width:min(100%,46rem);position:sticky;bottom:0;padding:4px 0;background:linear-gradient(transparent,var(--bg) 25%)}   /* Quem começa, Voltar e Iniciar numa linha só, presos no rodapé da tela */
+  .lay-sala #lbCtl .lquem{font-size:.95rem}
+  .lay-sala #lbCtl .lquem select{min-width:8rem}
+  .lay-sala #lbCtl .mb{margin:0}
+  .menu[class*="lay-"] .lbj{min-height:36px;margin-bottom:4px;padding:2px 8px}
+  .menu[class*="lay-"] .lbj .bb{width:32px;min-height:32px;font-size:1rem}
+  .mrod{font-size:.68rem}
+}
+@media (prefers-reduced-motion:reduce){.menu[class*="lay-"] .mb{transition:none}}
