@@ -12,9 +12,13 @@ table{width:100%;border-collapse:collapse;background:var(--box);margin-bottom:20
 td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:.85rem;vertical-align:middle}
 img{width:44px;height:44px;object-fit:cover;border-radius:4px;vertical-align:middle;background:var(--line)}
 .n{width:80px}.w{width:100%}.s{width:150px}
+select{padding:5px;background:var(--box);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+input[type=color]{width:56px;height:34px;padding:0;vertical-align:middle}
+.tpw{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.tp{flex:1;min-width:280px;border-radius:12px;padding:12px;border:2px solid}
+.tb{display:inline-block;padding:8px 14px;margin:4px 8px 4px 0;border-radius:14px;font-weight:700}
 </style></head><body>
 <h1>🛠 Editor de Cartas — Tempo de Colheita</h1>
-<p>Abra no <b>Chrome ou Edge</b>, clique em "Abrir pasta do jogo" e escolha a pasta que contém o <code>index.html</code>. Tudo é gravado em <code>cartas.js</code> e as imagens vão para <code>img/</code>. A seção <b>Mesa</b> controla o fundo da mesa e o verso dos baralhos. Se o arquivo for de uma versão antiga, o editor completa os dados novos sozinho: depois é só clicar em Salvar.</p>
+<p>Abra no <b>Chrome ou Edge</b>, clique em "Abrir pasta do jogo" e escolha a pasta que contém o <code>index.html</code>. Tudo é gravado em <code>cartas.js</code> e as imagens vão para <code>img/</code>. A seção <b>Tema</b> controla as cores do jogo (paletas prontas ou as suas) e a <b>imagem de fundo dos menus</b> (pode ser um GIF). A seção <b>Mesa</b> controla o fundo da mesa e o verso dos baralhos. Se o arquivo for de uma versão antiga, o editor completa os dados novos sozinho: depois é só clicar em Salvar.</p>
 <p><b>Medidas das sprites:</b> campos 1248×832 (horizontal, 3:2) · demais cartas 576×1032 (vertical) · símbolos de cultura e ouro 256×256 (quadrado).</p>
 <button id="open">📂 Abrir pasta do jogo</button> <button id="save" disabled>💾 Salvar</button> <b id="st"></b>
 <div id="list"></div>
@@ -25,7 +29,7 @@ const LAB={price:'Preço',slots:'Vagas',qtd:'Quantidade por rodada',custo:'Custo
  valor:'Valor (moedas)',teto:'Preço máx. pago pelo Governo (moedas/un.)',pct:'Percentual (%)',fator:'Fator (x)',estoque:'Estoque por jogador na partida (x nº de jogadores)',limite:'Limite por jogador (de cada recurso)',preco:'Preço por unidade (moedas)',campoMax:'Campo grátis: custo máximo (moedas)',minRound:'Só a partir da rodada',
  minJ:'Objetivo: só entra no sorteio a partir de quantos jogadores (99 = desligado)',n:'Objetivo: quantidade extra (n)',r:'Objetivo: rodada limite (r)',v2:'Objetivo azar: meta de moedas (para 5+ jogadores)',floor:'Objetivo: piso de moedas (abaixo disso elimina)',elim:'Objetivo: violar elimina (1 = sim)',esc:'Objetivo: meta escala com o nº de adversários (1 = sim)'};
 const CNAME={soja:'Soja',milho:'Milho',cana:'Cana-de-açúcar',cafe:'Café',algodao:'Algodão'};
-let dir,data,assets;
+let dir,data,assets,TP,TD,TL,TU; // TP/TD/TL/TU = presets, padrão, rótulos e contas do tema (tema-presets.js)
 const msg=t=>$('#st').textContent=t;
 async function url(p){try{const a=p.split('/');let d=dir;for(const s of a.slice(0,-1))d=await d.getDirectoryHandle(s);return URL.createObjectURL(await(await d.getFileHandle(a.pop())).getFile())}catch{return''}}
 const ref=d=>{if(d.a){const p=d.a.split('.'),f=p.pop();return[p.reduce((o,k)=>o[k],assets),f]}return[data[d.k][d.i],d.f]};
@@ -38,7 +42,11 @@ $('#open').onclick=async()=>{
   if(!window.showDirectoryPicker)return alert('Seu navegador não suporta. Use Chrome ou Edge.');
   try{dir=await showDirectoryPicker({mode:'readwrite'});
     const rd=async n=>await(await(await dir.getFileHandle(n)).getFile()).text(),t=await rd('cartas.js'),cfg=await rd('config.js');
-    const o=new Function(cfg+';'+t+';migrate(CARDS,ASSETS);return{CARDS,ASSETS}')();data=o.CARDS;assets=o.ASSETS;
+    let pres='';try{pres=await rd('tema-presets.js')}catch(e){/* pasta sem o arquivo: a seção Tema avisa */}
+    const o=new Function(cfg+';'+t+';'+pres+';const _t=ASSETS.tema;migrate(CARDS,ASSETS);if(_t)ASSETS.tema=_t;const ok=typeof TEMA_PRESETS!=="undefined";return{CARDS,ASSETS,TP:ok?TEMA_PRESETS:null,TD:ok?TEMA_PADRAO:null,TL:ok?TEMA_ROTULOS:null,TU:ok?TemaUtil:null}')();
+    data=o.CARDS;assets=o.ASSETS;TP=o.TP;TD=o.TD;TL=o.TL;TU=o.TU;
+    if(TP){const a=assets.tema||{};assets.tema={...TD,...a,cores:{...TD.cores,...(a.cores||{})},fundo:{...TD.fundo,...(a.fundo||{})}};
+      if(TP[assets.tema.preset])assets.tema.cores={...TP[assets.tema.preset].cores}} // paleta pronta: as cores são sempre as dela
     $('#save').disabled=false;msg('Pasta carregada. Clique em Salvar para gravar qualquer atualização.');draw();
   }catch(e){alert('Não consegui ler cartas.js/config.js nessa pasta.\n'+e.message)}};
 const RN=[['minJogadores','Mínimo de jogadores'],['maxJogadores','Máximo de jogadores'],['moedasIniciais','Moedas iniciais de cada jogador (as metas em moedas dos objetivos acompanham este valor + o cofre)'],
@@ -53,8 +61,24 @@ const RS=[['devAtivo','Painel Dev dentro do jogo',[[1,'ligado'],[0,'desligado']]
 function regrasHTML(){const R=assets.regras,g=p=>p.split('.').reduce((o,k)=>o[k],R);
   return '<h2>Regras do jogo</h2><p>Valem para as partidas novas (recarregue o jogo depois de salvar).</p><table>'+RN.map(([p,l])=>`<tr><td>${l}</td><td>${nu(`data-a="regras.${p}"`,g(p))}</td></tr>`).join('')+
    RS.map(([p,l,o,num])=>`<tr><td>${l}</td><td><select data-a="regras.${p}" ${num?'data-num="1"':''}>${o.map(([v,t])=>`<option value="${v}"${g(p)==v?' selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('')+'</table>';}
+function temaHTML(){
+  if(!TP)return '<h2>Tema: cores e fundo dos menus</h2><p>⚠ Não encontrei <code>tema-presets.js</code> nesta pasta. Copie esse arquivo para a pasta do jogo, abra a pasta de novo e esta seção aparece.</p>';
+  const T=assets.tema,sel=(at,v,o)=>`<select ${at}>${o.map(([k,t])=>`<option value="${k}"${v==k?' selected':''}>${t}</option>`).join('')}</select>`;
+  return '<h2>Tema: cores e fundo dos menus</h2><p>Escolha uma <b>paleta base</b> (ou mude as cores à mão: vira "Personalizada") e veja abaixo, lado a lado, como o jogo fica no <b>modo claro</b> e no <b>escuro</b>. A tabela de <b>contrastes</b> avisa se algum texto ficar difícil de ler. Vale para o jogo todo; recarregue o jogo depois de salvar.</p><table>'+
+   `<tr><td>Paleta base</td><td>${sel('data-tp="preset"',T.preset,[...Object.entries(TP).map(([k,v])=>[k,v.nome]),['personalizada','Personalizada (minhas cores)']])}</td></tr>`+
+   `<tr><td>Modo</td><td>${sel('data-tp="modo"',T.modo,[['auto','Automático (segue o claro/escuro do aparelho)'],['claro','Sempre claro'],['escuro','Sempre escuro']])}</td></tr>`+
+   Object.keys(TL).map(k=>`<tr><td>${TL[k]}</td><td>${co(`data-a="tema.cores.${k}"`,T.cores[k])} <code>${esc(T.cores[k]).toUpperCase()}</code></td></tr>`).join('')+
+   `<tr><td>Imagem de fundo dos menus<br><small>PNG, JPG, WebP ou <b>GIF</b> (pode ser animado). Vazio = só a cor do tema. Procure manter abaixo de 1,5 MB (celular com dados móveis).</small></td><td>${sp('data-a="tema.fundo.imagem"',T.fundo.imagem)}</td></tr>`+
+   `<tr><td>Véu sobre a imagem (%)<br><small>0 = imagem pura; 30 a 50 deixa o texto mais fácil de ler</small></td><td>${nu('data-a="tema.fundo.veu"',T.fundo.veu)}</td></tr></table><div id="tprev"></div>`;}
+function atualizaTema(){const el=$('#tprev');if(!el||!TP)return;const T=assets.tema,cr=TU.contraste;
+  const par=m=>{const r=TU.papeis(T.cores,m);return `<div class="tp" style="background:${r.bg};color:${r.ink};border-color:${r.ink}"><b style="font-size:1.1rem">Modo ${m=='claro'?'claro':'escuro'}</b>
+    <div style="margin:8px 0;padding:8px;border-radius:8px;background:${r.box};border:2px solid ${r.line}">Painel do jogo: texto sobre o painel.</div>
+    <span class="tb" style="background:${r.acc};color:${r.accTexto}">Botão principal</span><span class="tb" style="border:3px solid ${r.ink}">Voltar</span><span class="tb" style="background:${r.alerta};color:${r.alertaTexto}">Alerta</span><span class="tb" style="background:${r.box};outline:4px solid ${r.foco};outline-offset:2px">Foco</span></div>`};
+  const L=(n,v,t)=>`<tr><td>${n}</td><td>${v.toFixed(1)}:1</td><td>${v>=(t?4.5:3)?'✅':(t&&v>=3?'⚠ só serve para texto grande (botões)':'❌ fraco')}</td></tr>`,c=TU.papeis(T.cores,'claro'),e=TU.papeis(T.cores,'escuro');
+  el.innerHTML=`<div class="tpw">${par('claro')}${par('escuro')}</div><table><tr><th>Contraste</th><th>Valor</th><th>Avaliação (texto: 4,5 · texto grande e contornos: 3)</th></tr>`+
+   L('Texto sobre o fundo, modo claro',cr(c.ink,c.bg),1)+L('Texto sobre o fundo, modo escuro',cr(e.ink,e.bg),1)+L('Texto do botão principal',cr(c.accTexto,c.acc),1)+L('Texto do botão de alerta',cr(c.alertaTexto,c.alerta),1)+L('Contorno de foco sobre o fundo claro',cr(c.foco,c.bg),0)+L('Contorno de foco sobre o fundo escuro',cr(e.foco,e.bg),0)+'</table>';}
 function draw(){
-  let h=regrasHTML()+'<h2>Campos: nome, custo e sprites</h2><table><tr><th>Modelo</th><th>Normal</th><th>Noturna</th><th>Cromada (aceita qualquer cultura)</th></tr>'+
+  let h=temaHTML()+regrasHTML()+'<h2>Campos: nome, custo e sprites</h2><table><tr><th>Modelo</th><th>Normal</th><th>Noturna</th><th>Cromada (aceita qualquer cultura)</th></tr>'+
     Object.keys(assets.campo).map(s=>{const a=n=>`data-a="campo.${s}.${n}"`,m=assets.campo[s];
       return `<tr><td>${s} vaga(s)</td><td>Nome: ${tx(a('nome'),m.nome)}<br>Custo: ${nu(a('preco'),m.preco)}<br>${sp(a('dia'),m.dia)}</td>
       <td>${sp(a('noite'),m.noite)}</td><td>Nome: ${tx(a('nomeCromada'),m.nomeCromada)}<br>Custo: ${nu(a('precoCromada'),m.precoCromada)}<br>${sp(a('cromada'),m.cromada)}</td></tr>`}).join('')+'</table>';
@@ -73,17 +97,20 @@ function draw(){
     `<tr><td>${c.id}</td><td><input class="w" data-k="${k}" data-i="${i}" data-f="nome" value="${esc(c.nome)}"></td>
     <td>${k=='plantacao'?[['sprite','Nível 1'],['sprite2','Nível 2'],['sprite3','Nível 3']].map(([f,l])=>l+': '+sp(`data-k="${k}" data-i="${i}" data-f="${f}"`,c[f])).join('<br>'):sp(`data-k="${k}" data-i="${i}" data-f="sprite"`,c.sprite)}</td><td>`+
     (k=='plantacao'?`Material que gera: <b>${CNAME[c.crop]||c.crop}</b> `:'')+Object.entries(c).filter(([f,v])=>typeof v=='number').map(([f,v])=>`${LAB[f]||f}: ${nu(`data-k="${k}" data-i="${i}" data-f="${f}"`,v)} `).join('')+'</td></tr>').join('')+'</table>').join('');
-  $('#list').innerHTML=h;
+  $('#list').innerHTML=h;atualizaTema();
   document.querySelectorAll('img[data-p]').forEach(async im=>{if(im.dataset.p)im.src=await url(im.dataset.p)});
 }
 $('#list').addEventListener('input',e=>{const d=e.target.dataset;if(!d.k&&!d.a)return;
-  const[o,f]=ref(d);o[f]=(e.target.type=='number'||e.target.dataset.num)?+e.target.value:e.target.value;msg('⚠ Alterações não salvas')});
+  const[o,f]=ref(d);o[f]=(e.target.type=='number'||e.target.dataset.num)?+e.target.value:e.target.value;msg('⚠ Alterações não salvas');
+  if(d.a&&d.a.startsWith('tema.')){if(d.a.startsWith('tema.cores.')){assets.tema.preset='personalizada';const sl=document.querySelector('[data-tp=preset]');if(sl)sl.value='personalizada';const c=e.target.nextElementSibling;if(c)c.textContent=e.target.value.toUpperCase()}atualizaTema()}});
+$('#list').addEventListener('change',e=>{const k=e.target.dataset.tp;if(!k)return;const T=assets.tema; // paleta base e modo
+  if(k=='preset'){T.preset=e.target.value;if(TP[T.preset])T.cores={...TP[T.preset].cores}}else T[k]=e.target.value;msg('⚠ Alterações não salvas');draw()});
 $('#list').addEventListener('click',e=>{if(!e.target.hasAttribute('data-up'))return;
   const[o,f]=ref(e.target.dataset),i=document.createElement('input');i.type='file';i.accept='image/*';
   i.onchange=async()=>{const file=i.files[0];if(!file)return;
     const name=file.name.replace(/[^\w.\-]/g,'_'),id=await dir.getDirectoryHandle('img',{create:true}),
       w=await(await id.getFileHandle(name,{create:true})).createWritable();await w.write(file);await w.close();
-    o[f]='img/'+name;msg('⚠ Imagem copiada. Clique em Salvar.');draw()};i.click()});
+    o[f]='img/'+name;const mb=file.size/1048576;msg('⚠ Imagem copiada ('+mb.toFixed(1)+' MB'+(mb>1.5?' — GRANDE: no celular com dados móveis demora a carregar; vale reduzir':'')+'). Clique em Salvar.');draw()};i.click()});
 $('#save').onclick=async()=>{
   const R=assets.regras;if(R.minJogadores>R.maxJogadores||R.camposMin>R.camposMax||R.minJogadores<1)return alert('Confira as regras: o mínimo não pode ser maior que o máximo (jogadores e campos à venda) e precisa haver pelo menos 1 jogador.');
   const out='// ARQUIVO DE DADOS - editado pelo editor.html (ou à mão, se preferir)\nconst CARDS = {\n'+

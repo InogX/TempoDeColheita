@@ -1,6 +1,6 @@
 # Códigos de interface: lista completa
 
-**283 códigos** em 12 arquivos (etapa 2, ajustada na Fase 18). Gerada a partir do código; o teste `teste_codigos.js` confere que esta lista e os arquivos dizem a mesma coisa.
+**285 códigos** em 12 arquivos (etapa 2, ajustada nas Fases 18 e 19). Gerada a partir do código; o teste `teste_codigos.js` confere que esta lista e os arquivos dizem a mesma coisa.
 
 ## Como ler um código
 
@@ -130,6 +130,8 @@ No HTML aparece `data-id="Comum_Btn_Menu_01"`. Com o modo Dev ligado há um bot�
 |---|---|
 | `Local_Tela_NovoJogo_01` | Raiz da tela "Novo Jogo" · `menu.js` → `TELAS`/`menu()` |
 | `Local_Txt_NovoJogo_01` | Título "Novo Jogo" (invisível: só para leitor de tela) · `menu.js` → `menu()` |
+| `Local_Txt_NovoJogo_02` | Contador "Jogadores: n/10" do Novo Jogo · `menu.js` → `menu()` |
+| `Local_Sel_NovoJogo_02` | Lista "Quem começa?" do Novo Jogo (Aleatório ou um dos jogadores) · `menu.js` → `menu()` |
 | `Local_Lst_NovoJogo_01` | Área com as linhas de jogadores · `menu.js` → `formJogo()` |
 | `Local_Lin_NovoJogo_01` | Linha de um jogador (as 10 existem sempre): nome + botões de bot (uid = posição) · `menu.js` → `linhasHTML()` |
 | `Local_Inp_NovoJogo_02` | Campo do nome do jogador (uid = posição) · `menu.js` → `linhasHTML()` |
@@ -427,6 +429,6 @@ Códigos que existiram e foram retirados. Nunca são reaproveitados.
 |---|---|---|
 | `Local_Btn_Config_02` | Botão "Ver códigos de interface" na tela Configurações | virou o botão fixo uKey no alto (`Comum_Btn_Topo_01`) |
 | `Local_Inp_NovoJogo_01` | Campo "Jogadores (2-6)" do Novo Jogo | o Novo Jogo agora mostra sempre as 10 linhas; entra na partida quem tem nome ou bot |
-| `Local_Sel_NovoJogo_01` | Lista "Quem começa" do Novo Jogo | quem começa passou a ser sorteado entre os jogadores |
+| `Local_Sel_NovoJogo_01` | Lista "Quem começa" do Novo Jogo (versão da Fase 18) | removida na Fase 18; a lista voltou na Fase 19 com OUTRO código (`Local_Sel_NovoJogo_02`) |
 | `Online_Inp_CriarSala_02` | Campo "Jogadores na sala (2 a 10)" do Criar Sala | a sala nasce sempre com todas as vagas (10) |
 | `Online_Inp_Sala_01` | Campo "Jogadores na sala" do anfitrião | a sala nasce sempre com todas as vagas (10) |

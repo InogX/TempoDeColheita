@@ -29,7 +29,7 @@ ok(na(L(['Bot 1', 'facil', true])) === J([['Bot 1', 'facil', true]]), 'rodar de 
 // ---------- 2. jogadoresDe (puro): quem entra na partida ----------
 const jd = ls => ev(`jogadoresDe(${J(ls)})`);
 let r = jd(L(['Ana', ''], ['', ''], ['Bot 1', 'facil', true], ['  ', ''], ['Cris', 'normal']));
-ok(J(r.nomes) === J(['Ana', 'Bot 1', 'Cris']) && J(r.bots) === J(['', 'facil', 'normal']) && r.n === 3, 'entra quem tem nome ou bot; linha vazia e só com espaços ficam de fora: ' + J(r));
+ok(J(r.nomes) === J(['Ana', 'Bot 1', 'Cris']) && J(r.bots) === J(['', 'facil', 'normal']) && r.n === 3 && J(r.linhas) === J([0, 2, 4]), 'entra quem tem nome ou bot; linha vazia e só com espaços ficam de fora; e cada jogador guarda a sua LINHA (0, 2, 4): ' + J(r));
 r = jd(L(['', ''], ['', ''])); ok(r.n === 0 && r.nomes.length === 0, 'tudo vazio = ninguém');
 r = jd(L(['  Ana  ', ''])); ok(r.nomes[0] === 'Ana', 'o nome é aparado (sem espaços nas pontas)');
 
@@ -55,13 +55,29 @@ let lo = tela('local'); ok(/Modo Local/.test(lo) && !/Continuar Jogo/.test(lo) &
 ev("localStorage.setItem('tc_save', '{}')"); lo = tela('local'); ok(/class="mb pri"[^>]*>Continuar Jogo/.test(lo) && lo.indexOf('Continuar Jogo') < lo.indexOf('Novo Jogo'), 'local com jogo salvo: "Continuar Jogo" aparece em destaque, antes de Novo Jogo'); ev("localStorage.removeItem('tc_save')");
 const nv = tela('novo');
 ok(/class="menu lay-novo"/.test(nv) && /id="nl"/.test(nv) && (nv.match(/class="nmrow"/g) || []).length === 10 && /Menu\.inicia\(\)/.test(nv) && />Iniciar</.test(nv) && />Voltar</.test(nv) && /id="mavs"/.test(nv), 'Novo Jogo: layout lay-novo, 10 linhas, Iniciar (Menu.inicia) e Voltar, e a linha de aviso');
-ok(!/id="n"/.test(nv) && !/id="f"/.test(nv) && !/Quem começa/.test(nv) && !/Jogadores \(/.test(nv), 'Novo Jogo: sem campo de número de jogadores e sem "Quem começa" (o layout não tem)');
+ok(!/id="n"/.test(nv) && !/Jogadores \(/.test(nv), 'Novo Jogo: sem o campo antigo de número de jogadores');
+ok(/id="nInfo"[^>]*>Jogadores: 0\/10</.test(nv) && /Local_Txt_NovoJogo_02/.test(nv) && /Quem começa\? <select id="f"/.test(nv) && /Local_Sel_NovoJogo_02/.test(nv) && /<option value="aleatorio">Aleatório</.test(nv) && /id="nCtl"/.test(nv) && nv.indexOf('id="nInfo"') < nv.indexOf('id="nl"') && nv.indexOf('id="nl"') < nv.indexOf('Quem começa?') && nv.indexOf('Quem começa?') < nv.indexOf('Menu.inicia()'), 'Novo Jogo: tem "Jogadores: 0/10" em cima da lista e "Quem começa?" (Aleatório) entre a lista e os botões, com códigos novos (os aposentados não voltam)');
 ok(/class="vh"|class="msub vh"/.test(nv) && /Novo Jogo/.test(nv), 'Novo Jogo: o título "Novo Jogo" existe, mas escondido (só leitor de tela)');
 ev('Online = undefined'); ok(!/Versão/.test(tela('main')) && cp.test(ev('APP.innerHTML')), 'sem número de versão (Online.VERSAO), o rodapé mostra só o copyright'); ev('Online = { VERSAO: "T-9" }');
 
+// ---------- 4b. contador e "Quem começa?" (puro e com DOM falso) ----------
+ok(ev('contagemTxt(0)') === 'Jogadores: 0/10' && ev('contagemTxt(7)') === 'Jogadores: 7/10', 'contagemTxt: "Jogadores: n/10"');
+ok(J(ev('opcoesQuem(["Ana", "Bot 1", "Cris"], [0, 2, 4])')) === J([{ v: 'aleatorio', t: 'Aleatório' }, { v: '0', t: 'Ana' }, { v: '2', t: 'Bot 1' }, { v: '4', t: 'Cris' }]), 'opcoesQuem: Aleatório + um item por jogador, com o valor = a LINHA dele');
+ok(ev('quemComeca("2", [0, 2, 4])') === 1 && ev('quemComeca("4", [0, 2, 4])') === 2 && ev('quemComeca("0", [0, 2, 4])') === 0, 'quemComeca: a linha escolhida vira a posição entre quem entra (linha 2 = 2º jogador)');
+ok([ev('quemComeca("aleatorio", [0, 2, 4])'), ev('quemComeca("9", [0, 2, 4])'), ev('quemComeca("", [0, 2, 4])'), ev('quemComeca("-1", [0, 2, 4])'), ev('quemComeca("x", [0, 2, 4])')].every(p => Number.isInteger(p) && p >= 0 && p < 3), 'quemComeca: "aleatorio", linha que não entra, vazio e lixo viram sorteio válido');
+const montaLinhas0 = (...ls) => ev(`ROWS = ${J(ls)}.map(l => ({ querySelector: s => s === '.nm' ? { value: l.nome, dataset: l.auto ? { auto: '1' } : {} } : { value: l.bot || '' } })); ELS.nInfo = { textContent: '' }; ELS.f = { innerHTML: '', value: 'aleatorio' };`);
+montaLinhas0({ nome: 'Ana' }, { nome: '' }, { nome: 'Bot 1', bot: 'facil', auto: true }); ev('resumoNovo()');
+ok(ev('ELS.nInfo.textContent') === 'Jogadores: 2/10' && /value="aleatorio">Aleatório/.test(ev('ELS.f.innerHTML')) && /value="0">Ana/.test(ev('ELS.f.innerHTML')) && /value="2">Bot 1/.test(ev('ELS.f.innerHTML')), 'resumoNovo: atualiza o contador e as opções (o valor é a linha: Ana = 0, Bot 1 = 2)');
+ev("ELS.f.value = '2'"); montaLinhas0({ nome: 'Ana' }, { nome: '' }, { nome: 'Bot 1', bot: 'facil', auto: true }, { nome: 'Cris' }); ev("ELS.f.value = '2'; resumoNovo()");
+ok(ev('ELS.f.value') === '2' && ev('ELS.nInfo.textContent') === 'Jogadores: 3/10', 'a escolha do "Quem começa?" continua a mesma pessoa quando entra outro jogador');
+montaLinhas0({ nome: 'Ana' }, { nome: '' }, { nome: '' }, { nome: 'Cris' }); ev("ELS.f.value = '2'; resumoNovo()");
+ok(ev('ELS.f.value') === 'aleatorio', 'se o escolhido sai da lista (o bot foi tirado), a escolha volta para Aleatório (e não passa para outra pessoa)');
+montaLinhas0({ nome: '<img src=x onerror=alert(1)>' }, { nome: 'Beto' }); ev('resumoNovo()');
+ok(/&lt;img src=x onerror=alert\(1\)&gt;/.test(ev('ELS.f.innerHTML')) && !/<img/.test(ev('ELS.f.innerHTML')), 'nomes digitados são escapados na lista "Quem começa?" (nada de HTML injetado)');
+
 // ---------- 5. Menu.inicia() ----------
 const montaLinhas = (...ls) => ev(`ROWS = ${J(ls)}.map(l => ({ querySelector: s => s === '.nm' ? { value: l.nome, dataset: l.auto ? { auto: '1' } : {} } : { value: l.bot || '' } })); ELS.mavs = { textContent: '' }; CAP.new = null;`);
-montaLinhas({ nome: 'Ana' }, { nome: '' }, { nome: '' }); ev('Menu.inicia()');
+ev('ELS.f = null'); montaLinhas({ nome: 'Ana' }, { nome: '' }, { nome: '' }); ev('Menu.inicia()');
 ok(ev('CAP.new') === null && /pelo menos 2 jogadores/.test(ev('ELS.mavs.textContent')), 'com 1 jogador não começa e o aviso diz que precisa de pelo menos 2: ' + ev('ELS.mavs.textContent'));
 montaLinhas({ nome: '' }, { nome: '' }); ev('Menu.inicia()'); ok(ev('CAP.new') === null, 'sem ninguém também não começa');
 montaLinhas({ nome: 'Ana' }, { nome: '' }, { nome: 'Bot 1', bot: 'facil', auto: true }, { nome: 'Cris' }, { nome: '', bot: 'normal' }); ev('Menu.inicia()');
@@ -69,7 +85,13 @@ const c = ev('CAP.new');
 ok(c && J(c.nomes) === J(['Ana', 'Bot 1', 'Cris', 'Bot']) && J(c.bots) === J(['', 'facil', '', 'normal']), 'monta o cfg do A.new só com quem tem nome ou bot: ' + J(c));
 ok(ev('Menu.n') === 4 && Number.isInteger(c.first) && c.first >= 0 && c.first < 4 && !('online' in c), 'Menu.n = 4, quem começa é um índice válido, e o cfg NÃO tem online:true (Configurações/Dev continuam valendo no jogo local)');
 const firsts = new Set(); for (let i = 0; i < 80; i++) { montaLinhas({ nome: 'A' }, { nome: 'B' }, { nome: 'C' }); ev('Menu.inicia()'); firsts.add(ev('CAP.new.first')); }
-ok(firsts.size === 3 && [...firsts].every(x => x >= 0 && x < 3), 'quem começa é SORTEADO entre os jogadores (em 80 inícios saíram todos os 3): ' + [...firsts].sort());
+ok(firsts.size === 3 && [...firsts].every(x => x >= 0 && x < 3), 'com "Aleatório" quem começa é SORTEADO entre os jogadores (em 80 inícios saíram todos os 3): ' + [...firsts].sort());
+// com uma escolha no "Quem começa?" o primeiro é sempre ele
+montaLinhas({ nome: 'Ana' }, { nome: '' }, { nome: 'Bot 1', bot: 'facil', auto: true }, { nome: 'Cris' }); ev("ELS.f = { value: '3' }; Menu.inicia()");
+ok(ev('CAP.new.first') === 2 && J(ev('CAP.new.nomes')) === J(['Ana', 'Bot 1', 'Cris']), 'escolher "Cris" (linha 3): ela começa (posição 2 entre os 3 que entram)');
+let sempre = true; for (let i = 0; i < 30; i++) { montaLinhas({ nome: 'A' }, { nome: 'B' }, { nome: 'C' }); ev("ELS.f = { value: '1' }; Menu.inicia()"); if (ev('CAP.new.first') !== 1) sempre = false; }
+ok(sempre, 'escolhido o jogador B, em 30 inícios ele sempre começa (não é sorteio)');
+montaLinhas({ nome: 'A' }, { nome: 'B' }); ev("ELS.f = { value: '7' }; Menu.inicia()"); ok(ev('CAP.new.first') >= 0 && ev('CAP.new.first') < 2, 'escolha de uma linha que não joga: cai no sorteio, sem erro'); ev('ELS.f = null');
 
 // ---------- 6. Criar, Achar e Sala (lobby) ----------
 const cr = tela('criar');
@@ -118,6 +140,6 @@ const criar = async (vagas) => { ev(`CAP.criar = null; ELS.lbNome = { value: 'An
   ok((css.match(/pointer-events/g) || []).length <= 1, 'tema.css: não desliga o toque de nada (só o véu da imagem de fundo)');
   const a = idx.indexOf('href="style.css"'), b = idx.indexOf('href="tema.css"'); ok(a > 0 && b > a, 'index.html: o tema.css carrega DEPOIS do style.css');
   ok(/theme-color" content="#FAF3E0" media="\(prefers-color-scheme: light\)"/.test(idx) && /theme-color" content="#1B2736" media="\(prefers-color-scheme: dark\)"/.test(idx), 'index.html: a cor da barra do navegador acompanha a paleta (claro e escuro)');
-  ok(/--fundo-imagem:url\('img\/fundo\.webp'\)/.test(idx) && /<!--[\s\S]*--fundo-imagem[\s\S]*-->/.test(idx), 'index.html: a opção de imagem de fundo está lá (comentada: sem imagem, fica a cor do tema)');
+  ok(/IMAGEM DE FUNDO/.test(idx) && /editor\.html/.test(idx) && /tema-presets\.js/.test(idx) && !/<style>/.test(idx.replace(/<!--[\s\S]*?-->/g, '')), 'index.html: avisa que as cores e a imagem de fundo (PNG, JPG, WebP ou GIF) vêm do editor, sem estilo fixo no HTML');
   console.log(`\n== Menus e lobby: ${certos} conferências certas, ${falhas} falhas ==`); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.log('ERRO NO TESTE:', e); process.exit(2); });
