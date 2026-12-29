@@ -63,13 +63,6 @@
 - [ ] **Novo Jogo (PC e celular):** o contador **"Jogadores: n/10"** muda ao digitar nomes ou marcar bots; **"Quem começa?"** lista Aleatório e os jogadores, mantém a escolha quando outros entram e volta para Aleatório se o escolhido sai; Iniciar respeita a escolha.
 - [ ] **A partida, a mesa e as janelas** ainda têm cores fixas do `style.css` (botões verde/vermelho da loja, cadeado...). **Não fazem parte da paleta ainda**: entram quando redesenharmos a partida.
 
-### Para o dono verificar: mesa, ajustes de 27/12
-- [ ] **Campos:** o fundo é o verso de Terrenos; nos outros jogadores não aparecem números (nem ao passar o mouse); com Tudo à vista, Revelar-se ou Espiar eles voltam; na sua zona continuam. Conferir também no celular e com 9 ou 10 jogadores.
-- [ ] **Baralhos:** com imagem de verso, sem letra nem número.
-- [ ] **Ver jogador (`janelas.js`):** pelas fichas, ainda mostra vagas livres/total de qualquer jogador. Falta esconder, seguindo a mesma regra da mesa.
-- [ ] **Testes:** `teste_mesa.js`, `teste_local_mesa.js` e a bateria **não foram rodados** depois dessas mudanças; conferências que esperem os números antigos precisam ser atualizadas.
-- [ ] **Publicação:** mudar `Online.VERSAO` (`online.js`).
-
 ### Sessão 2: uma partida longa — ✅ **resolvida na prática; o que sobra é opcional**
 Junta num mesmo jogo: partida longa, consumo, sala lotada e as pendências menores. Pode ser dividida em duas conversas de jogo (2A: rodadas 1 a 7; 2B: segue até 20+). **Situação (30/11/2026):** os itens que decidiam algo estão resolvidos (marcados abaixo, com a origem de cada um). Sobram só o zoom do iPhone nos campos de número (a confirmar) e a partida longa em si (20+ rodadas, 8 vagas), que passou a ser opcional.
 

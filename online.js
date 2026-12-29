@@ -9,16 +9,15 @@
 // Fase 8: a tela é redesenhada a cada visão nova, então Online.campos()/restaura()/desenha() guardam e devolvem o que o jogador estava digitando (quantidade/preço do Mercado, Feira), o campo em foco e a rolagem da janela; depois de uma jogada aceita (listRes, list, buyFeira) os campos dela voltam vazios. O anfitrião faz o mesmo quando um bot ou outro jogador age (comandos.js, Cmd.aplica).
 // FASE 9 (robustez): (1) o ANFITRIÃO grava o estado completo (Rede.gravarEstado) a cada mudança e, se voltar (recarregou a página, caiu), RETOMA a partida de onde parou em vez de começar outra; jogadas que ficaram na fila de antes da volta são descartadas (os convidados são avisados). (2) jogador que SAI (avisa o anfitrião com a ação 'saindo') ou fica sem conexão por mais de ESPERA_VAGA_MS tem a vaga assumida por um BOT; quando volta (Rede.entrar com o mesmo uid) recebe a vaga de volta. (3) o CONVIDADO vê uma faixa se perder a conexão ou se o ANFITRIÃO ficar desconectado; passados ESPERA_ANFITRIAO_MS volta ao menu com o código da sala. (4) quando a partida começa o online.js DESLIGA os ouvintes do lobby (Lobby.desliga): o lobby reagia a "sala encerrada" com Rede.sair(), que desligava também os ouvintes do online.js, e o convidado nunca era avisado. (5) o anfitrião que sai APAGA a sala (Rede.removerSala) depois de avisar. Limites: outro navegador/aparelho = outro uid = não volta a uma partida em andamento; se o anfitrião não voltar a partida fica parada (os convidados são avisados).
 // VERSÃO (Fase 10): Online.VERSAO é o número da versão do jogo (MUDAR A CADA PUBLICAÇÃO no GitHub Pages). O anfitrião inclui `versao` em cada visão; o convidado compara com a SUA e, se forem diferentes, avisa UMA vez (alert) para recarregar a página, sem tirar ninguém da partida. Não precisa de mudança nas regras do banco (o nó visao/{uid} não tem validação de formato); a checagem acontece na primeira visão depois do início da partida.
-// TURNO SIMULTÂNEO: os bots do anfitrião jogam junto com as pessoas (tela.js chama Bot.agenda()). O anfitrião pode passar ao bot a vaga de quem está conectado mas parado (Online.passaAoBot, botão na janela "Ver jogador"); quem perdeu a vaga toca em "Voltar a jogar" (Online.retomar, ação 'voltei'). O 'end' do convidado leva o número da rodada, para um envio atrasado não encerrar a rodada seguinte.
 // Depende de: Rede (rede.js); Cmd (comandos.js); viewFor (visao.js); done (objetivos.js); A, S, EU, UI, ligaUI, UIreset, render, Menu, Bot, Z (podem não existir: usa typeof).
 // ========================
 
 (function () {
   const Online = {
-    VERSAO: '2026-12-28b', versaoAvisada: false, // número da versão deste jogo (mudar a cada publicação)
+    VERSAO: '2026-12-27a', versaoAvisada: false, // número da versão deste jogo (mudar a cada publicação)
     ativo: false, host: false, uids: [], idxDe: {}, offs: [],
     sessao: null, seq: 0, ultimo: '', ack: {}, vistos: new Set(), sujos: new Set(), pubT: null, // anfitrião
-    n: 0, sessaoVista: null, pend: null, vistosAck: new Set(), eraMinha: false, rodadaAvisada: 0, // convidado (e eraMinha também no anfitrião)
+    n: 0, sessaoVista: null, pend: null, vistosAck: new Set(), eraMinha: false, // convidado (e eraMinha também no anfitrião)
     fora: {}, on: {}, lista: [], descarteAte: 0, salvaT: null, // anfitrião (Fase 9): quando cada jogador ficou sem conexão, última presença vista, última lista, fila antiga a descartar, gravação do estado
     hostUid: null, hostOff: null, semConexao: false, vigiaT: null, // convidado (Fase 9): uid do anfitrião, desde quando ele está sem conexão, este aparelho sem conexão, relógio
     ESPERA_VAGA_MS: 30000, ESPERA_ANFITRIAO_MS: 120000, SALVA_MS: 800, VIGIA_MS: 1000, FIM_MS: 1200, DESCARTE_MS: 1500, // tempos (os testes encurtam)
@@ -79,11 +78,8 @@
         this.vistos.add(chave); if (this.vistos.size > 500) this.vistos.delete(this.vistos.values().next().value);
         const idx = this.idxDe[a.de];
         if (a.tipo === 'saindo') { if (idx != null) this.assume(idx); return; } // o jogador avisou que está saindo: um bot assume a vaga já
-        const atrasada = a.tipo === 'end' && S.simul && Array.isArray(a.args) && a.args[0] != null && a.args[0] !== S.round; // 'end' de uma rodada que já fechou
         const r = idx == null || S.players[idx] == null ? { ok: false, msg: 'Jogador desconhecido.' }
           : Date.now() < this.descarteAte ? { ok: false, msg: 'O anfitrião acabou de voltar. Tente de novo.' } // fila de antes da volta
-          : a.tipo === 'voltei' ? this.retomaVaga(idx)
-          : atrasada ? { ok: false, msg: 'Essa jogada era de uma rodada que já acabou.' }
           : S.players[idx].bot ? { ok: false, msg: 'Um bot está jogando no seu lugar. Aguarde.' }
           : Cmd.run(idx, a.tipo, a.args); // quem pediu vem do uid (não do que ele escreve)
         if (idx != null && S.players[idx]) { this.ack[idx] = { id: a.id, tipo: String(a.tipo).slice(0, 30), ok: !!r.ok, msg: r.ok ? null : String(r.msg || 'Jogada recusada.').slice(0, 200) }; this.marca(idx); }
@@ -118,20 +114,13 @@
         if (j.online) { delete this.fora[i]; if (antes === false) this.volta(i); }
         else if (this.fora[i] == null && !S.players[i].bot && !S.players[i].out && !S.win) { this.fora[i] = Date.now(); this.aviso(`⚠ ${S.players[i].n} perdeu a conexão. Um bot assume em ${Math.round(this.ESPERA_VAGA_MS / 1000)} s.`, 5000); } });
     },
-    assume(i, motivo) { // um bot assume a vaga do jogador i (saiu, caiu ou, com motivo, está parado)
+    assume(i) { // um bot assume a vaga do jogador i
       const p = S && S.players[i]; delete this.fora[i];
       if (!p || p.bot || p.out || S.win || i === EU) return false;
-      p.bot = 'normal'; p.ex = 1; log(motivo || `${p.n} saiu da partida: um bot assumiu o lugar.`); this.desenha(); return true; }, // desenha(): o anfitrião pode estar digitando
-    passaAoBot(i) { // botão do anfitrião (turno simultâneo): jogador conectado mas parado
-      const p = this.ativo && this.host && S && S.simul && S.players[i]; if (!p || p.bot || p.out || p.pronto || S.win || i === EU) return false;
-      if (!confirm(`Passar a vaga de ${p.n} para um bot? ${p.n} pode voltar a jogar quando quiser.`)) return false;
-      UI.modal = null; const fez = this.assume(i, `${p.n} estava parado: um bot assumiu o lugar.`); if (!fez) this.desenha(); return fez; },
-    retomaVaga(i) { // anfitrião: o jogador i pede a vaga de volta
-      const p = S.players[i]; if (!p.ex) return { ok: false, msg: 'Sua vaga não está com um bot.' };
-      this.volta(i); return { ok: true }; },
+      p.bot = 'normal'; p.ex = 1; log(`${p.n} saiu da partida: um bot assumiu o lugar.`); render(); return true; },
     volta(i) { // o jogador i voltou: devolve a vaga (se um bot a tinha) e manda a visão atual
       const p = S && S.players[i]; if (!p) return;
-      if (p.ex && !S.win) { p.bot = ''; delete p.ex; log(`${p.n} voltou à partida.`); this.desenha(); }
+      if (p.ex && !S.win) { p.bot = ''; delete p.ex; log(`${p.n} voltou à partida.`); render(); }
       this.marca(i); },
 
     // ---------- CONVIDADO ----------
@@ -139,11 +128,10 @@
       if (this.pend) { this.aviso('⏳ Aguarde a resposta anterior…', 1500); return { ok: false, msg: null, pendente: true }; }
       const p = this.pend = { nome, args, id: null, ack: null, t: setTimeout(() => this.semResposta(p), 8000) };
       this.aviso('⏳ Enviando…');
-      Rede.enviar(nome, nome === 'end' && S && S.simul ? [S.round] : args).then(id => { p.id = id; if (p.ack && p.ack.id === id && this.pend === p) { const r = this.fim(p, p.ack); this.desenha(r); this.responde(r); } }, // recibo que chegou antes de o envio terminar
+      Rede.enviar(nome, args).then(id => { p.id = id; if (p.ack && p.ack.id === id && this.pend === p) { const r = this.fim(p, p.ack); this.desenha(r); this.responde(r); } }, // recibo que chegou antes de o envio terminar
         e => { if (this.pend === p) { clearTimeout(p.t); this.pend = null; } this.aviso(''); this.responde({ ok: false, msg: 'Não foi possível enviar a jogada: ' + ((e && e.message) || e) }); });
       return { ok: true, msg: null, pendente: true };
     },
-    retomar() { return this.pede('voltei', []); }, // convidado: botão "Voltar a jogar"
     recebe(v) { // uma visão nova do anfitrião
       if (!this.ativo || this.host || !v || !Array.isArray(v.players) || !Array.isArray(v.order)) return;
       if (v.versao !== this.VERSAO && !this.versaoAvisada) { this.versaoAvisada = true; alert(`Este aparelho está com a versão "${this.VERSAO}" do jogo e o anfitrião com "${v.versao || 'antiga'}". Recarregue a página (PC: Ctrl+F5; celular: feche e abra o navegador) para evitar erros. Se continuar assim, peça ao anfitrião para recarregar também.`); } // versões diferentes: avisa uma vez, não tira ninguém
@@ -227,14 +215,13 @@
     limpa() { // desliga tudo e volta ao "jogo local"
       clearTimeout(this.pubT); this.pubT = null; clearTimeout(this.salvaT); this.salvaT = null; clearInterval(this.vigiaT); this.vigiaT = null; this.offs.splice(0).forEach(f => { try { f(); } catch (e) {} });
       if (this.pend) clearTimeout(this.pend.t);
-      this.pend = null; this.sujos.clear(); this.ack = {}; this.vistos.clear(); this.vistosAck.clear(); this.ultimo = ''; this.n = 0; this.sessaoVista = null; this.eraMinha = false; this.rodadaAvisada = 0; this.versaoAvisada = false;
+      this.pend = null; this.sujos.clear(); this.ack = {}; this.vistos.clear(); this.vistosAck.clear(); this.ultimo = ''; this.n = 0; this.sessaoVista = null; this.eraMinha = false; this.versaoAvisada = false;
       this.fora = {}; this.on = {}; this.lista = []; this.descarteAte = 0; this.hostUid = null; this.hostOff = null; this.semConexao = false; this.faixa('');
       this.ativo = false; this.host = false; this.uids = []; this.idxDe = {}; EU = null; this.aviso('');
       if (typeof Bot !== 'undefined') Bot.parar();
       try { document.title = 'Tempo de Colheita'; } catch (e) {} },
     avisaVez() { // título e vibração quando chega a SUA vez
-      const simul = !!(S && S.simul), minha = !!(S && S.order && !S.win && (simul ? podeAgir(EU) && !S.players[EU].bot : S.order[S.t] === EU));
-      if (simul && minha && this.rodadaAvisada !== S.round) { this.rodadaAvisada = S.round; this.eraMinha = false; } // rodada nova: avisa de novo, mesmo que eu tenha sido o último a encerrar
+      const minha = !!(S && S.order && !S.win && S.order[S.t] === EU);
       if (minha && !this.eraMinha) { try { document.title = '🔔 Sua vez! · Tempo de Colheita'; if (navigator.vibrate) navigator.vibrate(150); } catch (e) {} }
       else if (!minha && this.eraMinha) { try { document.title = 'Tempo de Colheita'; } catch (e) {} }
       this.eraMinha = minha; },
