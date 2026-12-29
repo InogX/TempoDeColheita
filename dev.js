@@ -20,7 +20,7 @@ const D = { // ferramentas Dev (só aparecem com a regra "Painel Dev" ligada)
   obj() { D.p().obj = { ...CARDS.objetivo.find(c => c.id == D.v('dvObj')) }; after(); },
   gEvent() { const c = { ...CARDS.geral.find(x => x.id == D.v('dvGe')), uid: ++S.uid }, e = novoEvento(c); S.ev.push(e); alive().forEach(p => { p.coins += c.coins || 0; }); efeitoImediato(e); log(`DEV: evento ${nm(c)}`); after(); },
   iEvent() { const p = D.p(), e = { ...CARDS.individual.find(x => x.id == D.v('dvIe')), uid: ++S.uid }; p.ind = e; p.coins += e.coins;
-    if (e.night) p.nightUntil = S.round + (e.dur || 1) - 1; if (e.reveal == 'self') p.pubUntil = S.round + (e.dur || 1) - 1; if (e.reveal == 'peek') S.peekPend = S.order[S.t]; log(`DEV: ${p.n} recebeu ${nm(e)}`); after(); },
+    if (e.night) p.nightUntil = S.round + (e.dur || 1) - 1; if (e.reveal == 'self') p.pubUntil = S.round + (e.dur || 1) - 1; if (e.reveal == 'peek') p.peekPend = true; log(`DEV: ${p.n} recebeu ${nm(e)}`); after(); },
   round() { S.round = Math.max(1, D.n()); render(); }, next() { nextRound(); render(); }, all() { S.devAll = !S.devAll; render(); },
   clearSale() { S.center = []; render(); }, rebuy() { D.p().compras = 0; render(); },
   clearMk() { S.mk.forEach(l => { if (l.kind == 'res') S.players[l.s].res[l.crop] += l.qty; }); S.mk = []; render(); },

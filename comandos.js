@@ -3,6 +3,7 @@
 // Dois jeitos de usar:  Cmd.run(quem, 'sell', ['soja', 5])  → { ok, msg } em silêncio (bots, testes, rede; `quem` = índice do jogador que pediu).   Cmd.sell('soja', 5) etc. → o jogador DESTE aparelho (botões da tela): mostra o alert se recusar, lê os campos da tela (#rq…, #rp…, #pr…, #fq…) e devolve { ok, msg }.
 // Comandos de JOGO (passam por aqui): go, end, buyF, trava, loan, pay, extra, sell, buyFeira, plantIn, up, peek, listRes, list, cancel, buyM (buyM aceita uma quantidade opcional: compra parcial). Ações de INTERFACE (ficam em A.* e valem só neste aparelho, nunca vão pela rede): modal, act, view, pick, cancelPick, new, cont, quit.
 // Regras por tipo (CMD[nome].q):  'inicio' = só na vez dele e antes de "Estou pronto" (go) · 'jogo' = só na vez dele, depois de começar e sem espiar pendente · 'peek' = só quem tem o espiar pendente · 'mercado' = qualquer jogador vivo, a qualquer hora (atua pelo remetente, não pelo "atuar como" do anfitrião).
+// TURNO SIMULTÂNEO (S.simul, só online): não há "vez". 'jogo' e 'peek' valem para todo jogador que ainda não encerrou (p.pronto), 'inicio' não vale (o turno começa sozinho) e o Mercado segue liberado. Durante o comando, cur() é o remetente (comoJogador).
 // Os argumentos são sempre EXPLÍCITOS (a rede não pode ler campos da tela de ninguém). Exceção: no uso local (Cmd.nome(...)) os campos vazios são completados pela tela, como antes.
 // Online (Fase 7): ANFITRIÃO = executa tudo aqui mesmo; um pedido de outro jogador (EU != null e remetente != EU) guarda e devolve a interface deste aparelho (UI, e o que estava digitado: Fase 8) e redesenha a tela (o anfitrião não perde a janela aberta, o que digitou nem vê dados de outro jogador). CONVIDADO = nunca executa: Cmd.nome(...) confere vez, fase e argumentos na hora (resposta imediata) e, se estiver certo, manda o comando ao anfitrião por Online.pede (online.js); devolve { ok: true, pendente: true } e a resposta real chega depois (recibo na visão). No online o remetente é SEMPRE este aparelho (eu()): o "atuar como" do Mercado não vale.
 // Depende de: A, exec, recusa (acoes-turno.js); Online (online.js, só se existir e estiver ativo); eu, EU, cur, evFind, feiraMax (consultas.js); ator (acoes-mercado.js); UI (estado.js); K (config.js); render (tela.js). Carrega depois de acoes-mercado.js e antes de bot.js.
@@ -47,11 +48,17 @@ const Cmd = (() => {
       if (!Number.isInteger(quem) || !S.players[quem]) return 'Jogador inválido';
       if (S.players[quem].out) return 'Você está fora da partida';
       if (d.q !== 'mercado') {
-        if (S.order[S.t] !== quem) return 'Não é a sua vez';
-        if (d.q === 'inicio' && !S.hide) return 'O turno já começou';
-        if (d.q !== 'inicio' && S.hide) return 'Comece o turno primeiro';
-        if (d.q === 'jogo' && S.peekPend != null) return 'Escolha quem espiar primeiro';
-        if (d.q === 'peek' && S.peekPend !== quem) return 'Você não tem ninguém para espiar agora';
+        const p = S.players[quem];
+        if (S.simul) {
+          if (p.pronto) return 'Você já encerrou o turno';
+          if (d.q === 'inicio') return 'O turno já começou';
+        } else {
+          if (S.order[S.t] !== quem) return 'Não é a sua vez';
+          if (d.q === 'inicio' && !S.hide) return 'O turno já começou';
+          if (d.q !== 'inicio' && S.hide) return 'Comece o turno primeiro';
+        }
+        if (d.q === 'jogo' && p.peekPend) return 'Escolha quem espiar primeiro';
+        if (d.q === 'peek' && !p.peekPend) return 'Você não tem ninguém para espiar agora';
       }
       return d.a(Array.isArray(args) ? args : [], S.players[quem], quem);
     },
@@ -60,7 +67,7 @@ const Cmd = (() => {
     aplica(quem, nome, args) {
       const d = CMD[nome], remoto = EU != null && quem !== EU, ui = remoto ? { ...UI } : null, ator0 = UI.actor, cp = remoto && window.Online ? Online.campos() : null; // cp = o que o anfitrião estava digitando // remoto = pedido de outro jogador (online)
       if (d.q === 'mercado') UI.actor = quem;
-      try { return A[nome](...args); }
+      try { return d.q === 'mercado' ? A[nome](...args) : comoJogador(quem, () => A[nome](...args)); }
       finally { if (d.q === 'mercado') UI.actor = ator0; if (ui) { Object.assign(UI, ui); render(); if (cp) Online.restaura(cp); } } // a interface DESTE aparelho volta como estava
     },
 

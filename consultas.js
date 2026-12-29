@@ -2,16 +2,23 @@
 // consultas.js: (REGISTRO público/privado: log, logP, logDe; produção por turno: prodPlot e fluxoTurno, a mesma conta do início do turno e do resumo da tela) (inclui a LOJA de campos de cada jogador: lojaTam, travaMax, lojaDe, travados, novaLoja) Pequenas perguntas rápidas sobre a partida: quem joga agora (cur), quem sou eu neste aparelho (eu/me; EU fica null no jogo local e será fixo no online), quem ainda está vivo, comprar carta do baralho, a carta cabe no campo, registro (log), achar item do mercado e as consultas dos eventos gerais ativos (manutenção, produção bloqueada, preço do Governo, juros, taxa, campo grátis, Feira).
 // ========================
 
-const cur = () => S.players[S.order[S.t]]; // o jogador da VEZ
+let QUEM = null; // turno simultâneo (S.simul): quem pediu o comando que está rodando agora. Fora de um comando é null
+const vez = () => QUEM != null ? QUEM : S.order[S.t]; // índice de quem está agindo
+const cur = () => S.players[vez()]; // o jogador que está AGINDO: o da vez ou, no simultâneo, o remetente do comando
+function comoJogador(i, fn) { const antes = QUEM; if (S.simul) QUEM = i; try { return fn(); } finally { QUEM = antes; } } // por turnos não muda nada
 let EU = null; // índice do jogador DESTE aparelho. null = jogo local (passa o aparelho): acompanha a vez. No online será fixo.
 const eu = () => EU != null ? EU : S.order[S.t]; // quem sou eu (índice)
 const me = () => S.players[eu()]; // quem sou eu (jogador): é o que a tela, as janelas e o zoom mostram
-const peekPend = () => S.peekPend != null && S.peekPend === eu(); // tenho que escolher quem espiar? (evento individual "espiar")
+const peekPend = () => !!(me() && me().peekPend); // tenho que escolher quem espiar? (evento individual "espiar"; p.peekPend e p.peek são de cada jogador)
+const podeAgir = (i = eu()) => { const p = S.players[i]; return !!p && (S.simul ? !p.pronto && !p.out : S.order[S.t] === i && !S.hide); }; // este jogador pode fazer jogadas do turno agora?
+const contaProntos = () => `${alive().filter(q => q.pronto).length}/${alive().length} prontos`;
 const alive = () => S.players.filter(p => !p.out);
 // REGISTRO. S.log = só as linhas PÚBLICAS (texto simples; quem não conhece logP/logDe, como o bot.js, só enxerga estas). O que revela informação escondida (produção, plantio, venda, evento individual...) vai em S.logP = [{ i: índice do jogador, t: texto, s: ordem }] e SÓ o dono lê (logDe). viewFor() manda a cada jogador só o que ele pode ler.
 const logOrdem = () => S.lseq = (S.lseq || 0) + 1; // numera as linhas para juntar públicas e privadas na ordem em que aconteceram
 const log = t => { if (!S.logS || S.logS.length !== S.log.length) S.logS = S.log.map(() => 0); S.log.push(t); S.logS.push(logOrdem()); S.log = S.log.slice(-6); S.logS = S.logS.slice(-6); }; // linha pública
-const logP = (p, t) => { S.logP = (S.logP || []).concat({ i: S.players.indexOf(p), t, s: logOrdem() }).slice(-40); }; // linha PRIVADA: só o jogador p a vê (de um bot, ninguém)
+const logP = (p, t) => { const i = S.players.indexOf(p), ls = (S.logP || []).concat({ i, t, s: logOrdem() }); // linha PRIVADA: só o jogador p a vê (de um bot, ninguém)
+  if (!S.simul) { S.logP = ls.slice(-40); return; }
+  let n = ls.filter(l => l.i === i).length; S.logP = ls.filter(l => l.i !== i || n-- <= 12); }; // simultâneo: todos produzem juntos, então o limite é por jogador
 const logDe = (i = eu()) => { const ls = S.logS && S.logS.length === S.log.length ? S.logS : S.log.map(() => 0); // as 6 últimas linhas que o jogador i pode ler: as públicas + as privadas dele, na ordem
   return S.log.map((t, k) => ({ t, s: ls[k], k })).concat((S.logP || []).filter(l => l.i === i).map((l, k) => ({ t: l.t, s: l.s, k: 1e6 + k }))).sort((a, b) => a.s - b.s || a.k - b.k).slice(-6).map(l => l.t); };
 const pull = k => { if (!S.dk[k].length) S.dk[k] = sh(CARDS[k]); return { ...S.dk[k].pop(), uid: ++S.uid }; };

@@ -17,13 +17,15 @@
   --bg:var(--creme); --box:color-mix(in srgb,#fff 55%,var(--creme)); --ink:var(--marinho);
   --line:color-mix(in srgb,var(--marinho) 22%,var(--creme)); --acc:var(--verde);
   --destaque:var(--amarelo); --alerta:var(--laranja);
+  --acc-texto:var(--creme); --alerta-texto:var(--creme);   /* texto sobre o botão principal e sobre o de alerta; o tema.js troca pela cor que lê melhor em cada paleta */
   --fundo-imagem:none; --fundo-veu:0%;   /* imagem de fundo dos menus e quanto a cor do tema a cobre (0% = imagem pura) */
 }
+/* escuro: fundo = escuro EXATO (marinho) e texto = claro EXATO (creme); só o painel e a linha são misturas, para dar relevo */
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){
-  --bg:color-mix(in srgb,#000 28%,var(--marinho)); --box:var(--marinho); --ink:var(--creme);
+  --bg:var(--marinho); --box:color-mix(in srgb,var(--creme) 8%,var(--marinho)); --ink:var(--creme);
   --line:color-mix(in srgb,var(--creme) 26%,var(--marinho))}}
-:root[data-tema="escuro"]{   /* força o escuro (ex.: <html data-tema="escuro">) */
-  --bg:color-mix(in srgb,#000 28%,var(--marinho)); --box:var(--marinho); --ink:var(--creme);
+:root[data-tema="escuro"]{   /* força o escuro (editor: Modo > Sempre escuro; ou <html data-tema="escuro">) */
+  --bg:var(--marinho); --box:color-mix(in srgb,var(--creme) 8%,var(--marinho)); --ink:var(--creme);
   --line:color-mix(in srgb,var(--creme) 26%,var(--marinho))}
 
 /* ---------- 2. FONTES ---------- */
@@ -31,6 +33,7 @@
 @font-face{font-family:"Nunito";src:url("fonts/Nunito-Variable.woff2") format("woff2");font-weight:200 1000;font-style:normal;font-display:swap}
 body{font-family:var(--fonte-texto)}
 h1,h2,h3,button.mb{font-family:var(--fonte-titulo)}
+button{color:var(--acc-texto,#fff)}   /* botões comuns do jogo (fundo = cor principal): texto na cor que lê melhor sobre ela */
 
 /* ---------- 3. IMAGEM DE FUNDO (só nas telas de menu redesenhadas) ---------- */
 body:has(.menu[class*="lay-"])::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--fundo-imagem) center/cover no-repeat}
@@ -63,6 +66,10 @@ body:has(.menu[class*="lay-"]){overflow-x:clip}   /* o style.css põe overflow-x
 .lay-novo .mrod,.lay-sala .mrod{align-self:stretch;margin-top:auto}
 .nlista{width:min(100%,64rem);column-count:2;column-gap:clamp(24px,5vw,72px);column-rule:3px dashed color-mix(in srgb,var(--ink) 55%,transparent)}   /* 10 vagas: 5 + 5, com o tracejado no meio */
 .macoes{display:grid;gap:4px;width:min(100%,20rem)}
+.ninfo,.lay-sala #lbInfo{margin:0;font-weight:700;text-align:center}   /* "Jogadores: n/10" */
+.menu[class*="lay-"] .lquem{display:flex;gap:10px;align-items:center;justify-content:center;font:700 1.15rem var(--fonte-titulo)}   /* "Quem começa?" (Novo Jogo e Sala) */
+.menu[class*="lay-"] .lquem select{width:auto;min-width:12rem}
+.lay-novo #nCtl{display:grid;gap:6px;justify-items:center;width:100%}
 .lay-sala .sala{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;border:0;background:none;padding:0;margin:0;width:100%}
 .lay-sala #lbInfo{flex:1 0 100%;text-align:center;font-weight:700}
 .menu.lay-sala .sala .mb{width:auto;margin:0;min-height:48px;font-size:1.05rem;padding:6px 16px;box-shadow:0 4px 0 var(--ink)}
@@ -79,7 +86,7 @@ body:has(.menu[class*="lay-"]){overflow-x:clip}   /* o style.css põe overflow-x
 .menu[class*="lay-"] .mb{display:block;width:100%;min-height:56px;margin:12px 0;padding:8px 18px;font:600 1.3rem/1.2 var(--fonte-titulo);color:var(--ink);background:var(--box);border:4px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s,background .12s}
 .menu[class*="lay-"] .mb:hover{background:color-mix(in srgb,var(--verde) 16%,var(--box));opacity:1}
 .menu[class*="lay-"] .mb:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
-.menu[class*="lay-"] .mb.pri{background:var(--verde);color:var(--creme)}
+.menu[class*="lay-"] .mb.pri{background:var(--verde);color:var(--acc-texto)}
 .menu[class*="lay-"] .mb.pri:hover{background:color-mix(in srgb,var(--verde) 85%,#000)}
 .menu[class*="lay-"] .mb.sec{background:transparent;color:var(--ink)}
 .menu[class*="lay-"] .mb.wip{opacity:.6;border-style:dashed}
@@ -105,7 +112,7 @@ body:has(.menu[class*="lay-"]){overflow-x:clip}   /* o style.css põe overflow-x
 .menu[class*="lay-"] .lbj small{opacity:.8}
 .menu[class*="lay-"] .lbj .pt{background:color-mix(in srgb,var(--ink) 40%,var(--box))}
 .menu[class*="lay-"] .lbj .pt.on{background:var(--verde)}
-.menu[class*="lay-"] .lbj>button:not(.bb){min-height:36px;margin:0;padding:2px 10px;background:var(--laranja);color:var(--creme);border:2px solid var(--ink);border-radius:12px}
+.menu[class*="lay-"] .lbj>button:not(.bb){min-height:36px;margin:0;padding:2px 10px;background:var(--laranja);color:var(--alerta-texto);border:2px solid var(--ink);border-radius:12px}
 
 /* ---------- 5. CELULAR ---------- */
 @media (max-width:760px),(orientation:portrait) and (max-width:900px){   /* em pé: uma coluna só */
@@ -115,7 +122,7 @@ body:has(.menu[class*="lay-"]){overflow-x:clip}   /* o style.css põe overflow-x
   .nlista{column-count:1}
   .menu[class*="lay-"] .mrod{text-align:center;justify-self:center}
   .lay-sala #lbCtl{grid-template-columns:1fr;grid-template-areas:"q" "i" "v"}
-  .lay-novo .macoes,.lay-sala #lbCtl{position:sticky;bottom:0;padding:8px 0;background:linear-gradient(transparent,var(--bg) 22%)}   /* Iniciar e Voltar sempre à vista com a lista rolando */
+  .lay-novo #nCtl,.lay-sala #lbCtl{position:sticky;bottom:0;padding:8px 0;background:linear-gradient(transparent,var(--bg) 22%)}   /* Iniciar e Voltar sempre à vista com a lista rolando */
 }
 @media (max-height:520px) and (min-width:600px){   /* celular deitado: tudo mais compacto (duas colunas continuam) */
   .menu[class*="lay-"]{padding:8px 20px;gap:4px 20px;min-height:0}
@@ -126,7 +133,13 @@ body:has(.menu[class*="lay-"]){overflow-x:clip}   /* o style.css põe overflow-x
   .menu[class*="lay-"] .bb{width:38px;min-height:38px;font-size:1.2rem;border-width:2px}
   .nmrow,.menu[class*="lay-"] .lbj{margin-bottom:5px;min-height:40px}
   .nmrow{gap:6px}
-  .macoes{grid-template-columns:1fr 1fr;width:min(100%,28rem);gap:12px}
+  .lay-novo #nCtl{grid-template-columns:auto 1fr 1fr;grid-template-areas:"q v i";gap:4px 12px;align-items:center;width:min(100%,46rem);position:sticky;bottom:0;padding:4px 0;background:linear-gradient(transparent,var(--bg) 25%)}   /* Quem começa, Voltar e Iniciar numa linha, presos no rodapé */
+  .lay-novo #nCtl .macoes{display:contents}
+  .lay-novo #nCtl .lquem{grid-area:q;font-size:.95rem}
+  .lay-novo #nCtl .lquem select{min-width:8rem}
+  .lay-novo #nCtl .mb.pri{grid-area:i}
+  .lay-novo #nCtl .mb.sec{grid-area:v}
+  .lay-novo #nCtl .mb{margin:0}
   .menu.lay-sala .sala .mb{min-height:38px;font-size:.95rem;padding:2px 12px}
   .lay-sala #lbCtl{grid-template-columns:auto 1fr 1fr;grid-template-areas:"q v i";gap:4px 12px;width:min(100%,46rem);position:sticky;bottom:0;padding:4px 0;background:linear-gradient(transparent,var(--bg) 25%)}   /* Quem começa, Voltar e Iniciar numa linha só, presos no rodapé da tela */
   .lay-sala #lbCtl .lquem{font-size:.95rem}

@@ -37,7 +37,7 @@ const CARDS = {
   {"id":"Campo 12","nome":"Campo 12","slots":3,"any":true}
  ],
  "plantacao": [
-  {"id":"Plantação 5","nome":"Soja","crop":"soja","sprite":"img/SoyCard1.png","sprite2":"img/SoyCard2.png","sprite3":"img/SoyCard03.png"},
+  {"id":"Plantação 5","nome":"Soja","crop":"soja","sprite":"img/SoyCard1.png","sprite2":"img/SoyCard2.png","sprite3":"img/SoyCard3.png"},
   {"id":"Plantação 3","nome":"Milho","crop":"milho","sprite":"img/CornCard1.png","sprite2":"img/CornCard2.png","sprite3":"img/CornCard3.png"},
   {"id":"Plantação 2","nome":"Cana-de-Açúcar","crop":"cana","sprite":"img/SugarcaneCard1.png","sprite2":"img/SugarcaneCard2.png","sprite3":"img/SugarcaneCard3.png"},
   {"id":"Plantação 1","nome":"Café","crop":"cafe","sprite":"img/CoffeeCard1.png","sprite2":"img/CoffeeCard2.png","sprite3":"img/CoffeeCard3.png"},
@@ -198,6 +198,21 @@ const ASSETS = {
     "verso": "img/Tempo_de_Colheita__Eventos_Individuais.png",
     "cor": "#4752cf"
    }
+  }
+ },
+ "tema": {
+  "preset": "personalizada",
+  "modo": "auto",
+  "cores": {
+   "claro": "#FAF3E0",
+   "principal": "#3F6B4F",
+   "foco": "#17a12e",
+   "alerta": "#cb0b0b",
+   "escuro": "#243447"
+  },
+  "fundo": {
+   "imagem": "img/bg.png",
+   "veu": 50
   }
  }
 };

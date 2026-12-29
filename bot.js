@@ -1,11 +1,12 @@
 // ===== FICHA TÉCNICA =====
 // bot.js: (a tela simples do bot mostra o registro via logDe(): no jogo local só as linhas públicas; online, as públicas + as do anfitrião) Jogador controlado pelo computador (bot), níveis 'facil' e 'normal' (p.bot). Joga SÓ pelos comandos do jogador (Cmd.run, comandos.js: as mesmas regras de vez e de fase de um humano), como um humano: planta, evolui, vende ao Governo, compra campos e cartas, usa Feira, Mercado e empréstimos e persegue o próprio objetivo, sem trapacear (não lê mão nem objetivo dos outros). Também tem a tela "Bot X está jogando..." (Bot.tela) e o teste Bot.simular(), que roda partidas só com bots e confere erros.
 // Como entra no jogo: tela.js chama Bot.agenda() quando a vez é de um bot (online, só o anfitrião roda; no convidado agenda() não faz nada); menu.js marca quem é bot (campo escondido .bt, preenchido pelos botões 🤖 ao lado do nome); A.new (acoes-turno.js) grava p.bot.
-// Depende de (em outros arquivos): Cmd (comandos.js), A.quit/A.new, exec, cur, alive, log, plotsOf, lvOf, fits, evFind, evOn, govPreco, jurosPct, manutOf, feiraMax, mercadoFechado, buyPrice, lojaDe, travados, travaMax (consultas.js); done (objetivos.js); free, NV, vef, nm, evDesc (cartas-visual.js); ASSETS, REG, LOAN, EXTRA, K (cartas.js / config.js / estado.js).
+// TURNO SIMULTÂNEO (S.simul): não há "vez". Bot.fila() são os bots vivos que ainda não encerraram; eles se revezam, uma ação por vez (a pausa é dividida entre eles), cada um agindo como ele mesmo (comoJogador) e com os seus próprios controles de turno (Bot.mem).
+// Depende de (em outros arquivos): comoJogador, vez, Cmd (comandos.js), A.quit/A.new, exec, cur, alive, log, plotsOf, lvOf, fits, evFind, evOn, govPreco, jurosPct, manutOf, feiraMax, mercadoFechado, buyPrice, lojaDe, travados, travaMax (consultas.js); done (objetivos.js); free, NV, vef, nm, evDesc (cartas-visual.js); ASSETS, REG, LOAN, EXTRA, K (cartas.js / config.js / estado.js).
 // ========================
 
 const Bot = {
-  delay: 700, on: false, timer: null, chave: '', n: 0, erros: 0, negados: new Set(), cancelou: false, // delay = pausa (ms) entre ações; 0 = o mais rápido possível
+  delay: 700, on: false, timer: null, chave: '', n: 0, erros: 0, negados: new Set(), cancelou: false, mem: {}, ult: -1, // mem/ult = só no turno simultâneo // delay = pausa (ms) entre ações; 0 = o mais rápido possível
   // erra = chance de descuido; folga = moedas de sobra que ele quer manter; up/buy/mkt/pay = chance de tentar evoluir/comprar/usar o Mercado/pagar dívida
   PF: { facil: { erra: 0.3, folga: 30, up: 0.6, buy: 0.5, mkt: 0.1, pay: 0.5 }, normal: { erra: 0.03, folga: 60, up: 1, buy: 1, mkt: 1, pay: 1 } },
   MOEDAS: ['coins', 'clean', 'noLoan', 'floorUntil', 'azar', 'noites', 'allLvl'], // objetivos que dependem de ter moedas
@@ -14,20 +15,31 @@ const Bot = {
 
   // ---------- controle: quando e como o bot age ----------
   agenda() { if (window.Online && Online.ativo && !Online.host) return; // online: só o ANFITRIÃO roda os bots
-    if (this.on || this.erros > 20) return; this.on = true; this.timer = setTimeout(() => this.passo(), this.delay); }, // chamado pelo render() na vez de um bot; não duplica
-  parar() { clearTimeout(this.timer); this.on = false; },
+    if (this.on || this.erros > 20 || (S && S.simul && !this.pendente())) return; this.on = true; this.timer = setTimeout(() => this.passo(), this.delay); }, // chamado pelo render(); não duplica
+  parar() { clearTimeout(this.timer); this.on = false; this.mem = {}; this.ult = -1; },
+  fila() { return S && S.simul && !S.win ? S.order.filter(i => { const p = S.players[i]; return p.bot && !p.out && !p.pronto; }).sort((a, b) => a - b) : []; }, // simultâneo: bots que ainda não encerraram
+  pendente() { return !!(S && !S.win && (S.simul ? this.fila().length : cur() && cur().bot)); }, // há bot para agir?
   passo() { this.timer = null;
-    if (!S || S.win || !cur() || !cur().bot) { this.on = false; return; }
+    if (!this.pendente()) { this.on = false; return; }
     this.acao();
-    if (!S || S.win || !cur() || !cur().bot) { this.on = false; return; }
-    this.timer = setTimeout(() => this.passo(), this.delay); },
-  acao() { const p = cur(), k = S.round + ':' + S.t; // UMA ação do bot da vez
+    if (!this.pendente()) { this.on = false; return; }
+    this.timer = setTimeout(() => this.passo(), this.delay / Math.max(1, this.fila().length)); }, // por turnos a fila é vazia: pausa inteira
+  acao() { if (!S.simul) return this.umaAcao(); // UMA ação de UM bot
+    const f = this.fila(); if (!f.length) return;
+    const i = this.ult = f.find(j => j > this.ult) ?? f[0], r = S.round, m = this.mem[i], novo = !m || m.S !== S || m.r !== r; // rodízio entre os bots pendentes
+    this.chave = r + ':' + i; this.n = novo ? 0 : m.n; this.negados = novo ? new Set() : m.negados; this.cancelou = novo ? false : m.cancelou;
+    comoJogador(i, () => this.umaAcao());
+    this.mem[i] = { S, r, n: this.n, negados: this.negados, cancelou: this.cancelou }; },
+  umaAcao() { const p = cur(), k = S.round + ':' + (S.simul ? vez() : S.t);
     if (k !== this.chave) { this.chave = k; this.n = 0; this.negados = new Set(); this.cancelou = false; } // vez nova: zera os controles
     try {
       if (S.hide) this.cmd(p, 'go');
-      else if (S.peekPend != null) { const o = alive().filter(q => q !== p); if (o.length) this.cmd(p, 'peek', [S.players.indexOf(o[Math.floor(Math.random() * o.length)])]); else { S.peekPend = null; } }
+      else if (p.peekPend) { const o = alive().filter(q => q !== p); if (o.length) this.cmd(p, 'peek', [S.players.indexOf(o[Math.floor(Math.random() * o.length)])]); else p.peekPend = false; }
       else if (++this.n > 80 || !this.decide(p)) this.cmd(p, 'end'); // limite de ações por turno; sem mais o que fazer: encerra
-    } catch (e) { console.error('Bot: erro, encerrando o turno', e); this.erros++; try { S.peekPend = null; UI.modal = null; A.end(); /* emergência: o único A.* direto do bot, para o jogo não travar */ } catch (e2) { console.error('Bot: falha ao encerrar o turno', e2); this.erros += 10; } } },
+    } catch (e) { console.error('Bot: erro, encerrando o turno', e); this.erros++; const ui = { ...UI };
+      try { p.peekPend = false; UI.modal = null; A.end(); /* emergência: o único A.* direto do bot, para o jogo não travar */
+        if (S && S.simul) { Object.assign(UI, ui); render(); } // o anfitrião continua jogando: a tela dele volta como estava
+      } catch (e2) { console.error('Bot: falha ao encerrar o turno', e2); this.erros += 10; } } },
   tela(p, evb) { return `<h2>🤖 ${p.n} está jogando...</h2><p>Rodada ${S.round}. ${window.Online && Online.ativo && !Online.host ? '' : '<button onclick="Bot.delay = Bot.delay > 300 ? 100 : 700">⏩ Velocidade</button>'}${window.Online && Online.ativo ? '<button onclick="A.modal(\'mkt\')">🤝 Mercado</button>' : ''}<button onclick="A.quit()">Sair</button></p>
     <p class="log">${logDe(window.Online && Online.ativo ? undefined : null).join('<br>')}</p>${evb || `<div id="evb"><b>Evento Geral Ativo</b>${S.ev.map(e => `<div>${nm(e.c)}: ${evDesc(e)} (${e.left} rod.)</div>`).join('')}</div>`}`; }, // evb = caixa de eventos que o tela.js já monta (recolhível no celular)
 
@@ -161,20 +173,21 @@ const Bot = {
 
   // ---------- teste: roda N partidas só com bots (sem tela) e informa erros, quantas terminaram e quem vence ----------
   // Uso no console:  Bot.simular(20, 3, ['normal'])   ou   Bot.simular(10, 4, ['normal', 'facil'])   (jogadores usam os níveis em rodízio)
-  simular(N = 10, jogadores = 3, niveis = ['normal'], maxRodadas = 150) {
+  // Turno simultâneo (como no online):  Bot.simular(20, 3, ['normal'], 150, true)
+  simular(N = 10, jogadores = 3, niveis = ['normal'], maxRodadas = 150, simul = false) {
     const salvo = S, r0 = window.render, al = window.alert, ce = console.error, d0 = this.delay, rel = { jogos: N, terminaram: 0, semFim: 0, eliminados: 0, rodadasMedia: 0, vitoriasPorNivel: {}, vitoriasPorObjetivo: {}, erros: {} };
     const erro = m => { rel.erros[m] = (rel.erros[m] || 0) + 1; }, rod = [];
     this.parar(); this.erros = 0; window.render = () => {}; console.error = (...a) => erro(a.map(x => (x && x.stack) || String(x)).join(' ').slice(0, 160));
     try {
       for (let g = 0; g < N; g++) {
         const bots = Array.from({ length: jogadores }, (_, i) => niveis[i % niveis.length]);
-        A.new({ nomes: bots.map((b, i) => `Bot${i + 1}(${b})`), bots, first: g % jogadores }); this.chave = ''; let passos = 0;
+        A.new({ nomes: bots.map((b, i) => `Bot${i + 1}(${b})`), bots, first: g % jogadores, online: simul }); this.chave = ''; this.mem = {}; this.ult = -1; let passos = 0;
         while (S && !S.win && S.round <= maxRodadas && passos++ < 300000) { this.acao(); this.confere(erro); }
         rel.eliminados += S.players.filter(p => p.out).length;
         if (S.win) { rel.terminaram++; rod.push(S.round); const w = S.players.find(p => p.n === S.win.n);
           if (w) { rel.vitoriasPorNivel[w.bot] = (rel.vitoriasPorNivel[w.bot] || 0) + 1; rel.vitoriasPorObjetivo[w.obj.t] = (rel.vitoriasPorObjetivo[w.obj.t] || 0) + 1; } } else rel.semFim++;
       }
-    } finally { console.error = ce; window.render = r0; window.alert = al; this.delay = d0; S = salvo; this.chave = ''; if (S) render(); }
+    } finally { console.error = ce; window.render = r0; window.alert = al; this.delay = d0; S = salvo; this.chave = ''; this.mem = {}; this.ult = -1; if (S) render(); }
     rel.rodadasMedia = rod.length ? Math.round(rod.reduce((a, b) => a + b, 0) / rod.length) : 0;
     console.log('Bot.simular:', JSON.stringify(rel, null, 1)); return rel; },
   confere(erro) { S.players.forEach(p => { if (!Number.isFinite(p.coins) || !Number.isFinite(p.debt)) erro('moedas ou dívida inválidas');

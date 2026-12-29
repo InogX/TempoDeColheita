@@ -10,7 +10,7 @@ const Z = {
   open(inner, extra, data = {}, cod = '') { const o = zoomEl(); if (o) o.remove(); clearTimeout(Z.t); const d = document.createElement('div'); d.id = 'zoom'; if (cod) d.setAttribute('data-id', cod);
     Object.entries(data).forEach(([k, v]) => d.dataset[k] = v); d.innerHTML = inner + (extra ? `<div class="zp">${extra}</div>` : ''); document.body.appendChild(d); return d; },
   close() { const z = zoomEl(); if (!z) return; const b = z.dataset.back; clearTimeout(Z.t); z.remove(); if (b !== undefined && S && !S.hide && S.order) Z.field(+b); }, // janelas abertas a partir do campo voltam para ele
-  field(fi) { const p = me(), f = p.fields[fi], vm = !!(S.order && S.order[S.t] === eu() && !S.hide); if (!f) { const z = zoomEl(); if (z) z.remove(); return; } // vm = é a minha vez
+  field(fi) { const p = me(), f = p.fields[fi], vm = !!(S.order && podeAgir()); if (!f) { const z = zoomEl(); if (z) z.remove(); return; } // vm = é a minha vez
     Z.open(cardHTML(f.c, '', isNight(p, f), '', '', `${free(f)}/${f.c.slots}`), `<b${cid('Comum_Txt_Campo_01')}>Plantios (vagas livres: ${free(f)}/${f.c.slots})</b>` + (f.plots.map((x, i) => { const L = x.c.nivel || 1, a = ASSETS.niveis[L], nx = ASSETS.niveis[L + 1];
       return `<div class="pr"${cid('Comum_Lin_Campo_01', i)}>${rec(x.c.crop, '')} ${CROPS[x.c.crop]} · nível ${L} · +${a.producao}/rodada<br><button onclick="Z.card(${fi},${i})"${cid('Comum_Btn_Campo_01', i)}>Ver carta</button>` +
         (nx ? `<button${vm ? '' : ' disabled'} onclick="Z.up(${fi},${i})"${cid('Comum_Btn_Campo_02', i)}>Melhorar (${a.evolucao} ${CROPS[x.c.crop]})</button>` : `<button disabled${cid('Comum_Btn_Campo_03', i)}>Nível máximo</button>`) + '</div>'; }).join('') || '<div>Nenhum plantio</div>'), undefined, 'Comum_Win_Campo_01'); },
@@ -33,7 +33,7 @@ const Z = {
 function zoomExtra(c) {
   if (!S || S.hide || !S.order || c.dataset.plant == null) return '';
   const cP = cid('Comum_Btn_Zoom_01'), cA = cid('Comum_Txt_Zoom_01'); // o botão Plantar e o aviso mudam de estado, mas são o mesmo lugar
-  if (S.order[S.t] !== eu()) return `<button disabled${cP}>🌱 Plantar</button><div${cA}>Aguarde a sua vez para plantar.</div>`; // online: só planta na sua vez
+  if (!podeAgir()) return `<button disabled${cP}>🌱 Plantar</button><div${cA}>${S.simul ? 'Você já encerrou o turno.' : 'Aguarde a sua vez para plantar.'}</div>`; // online: só planta na sua vez
   return c.dataset.ok === '0' ? `<button disabled${cP}>🌱 Plantar</button><div${cA}>Nenhum campo seu aceita esta cultura ou tem vaga livre.</div>` : `<button onclick="A.pick(${c.dataset.plant})"${cP}>🌱 Plantar</button>`;
 }
 document.addEventListener('click', e => {
@@ -42,7 +42,8 @@ document.addEventListener('click', e => {
   const c = e.target.closest('.card');
   if (!c || c.classList.contains('pick') || e.target.closest('button,select,input')) return;
   if (c.dataset.field != null && S && !S.hide && S.order) return Z.field(+c.dataset.field);
-  const k = c.cloneNode(true); k.classList.remove('gray'); k.setAttribute('data-id', 'Comum_Crd_Zoom_01'); // a cópia ampliada tem o próprio código (não repete o da carta de origem) k.querySelectorAll('button,select,input').forEach(x => x.remove());
+  const k = c.cloneNode(true); k.classList.remove('gray'); k.setAttribute('data-id', 'Comum_Crd_Zoom_01'); // a cópia ampliada tem o próprio código (não repete o da carta de origem)
+    k.querySelectorAll('button,select,input').forEach(x => x.remove());
   const d = document.createElement('div'); d.id = 'zoom'; d.setAttribute('data-id', 'Comum_Win_Zoom_01'); d.appendChild(k); const x = zoomExtra(c); if (x) d.insertAdjacentHTML('beforeend', `<div class="zp">${x}</div>`);
   document.body.appendChild(d);
 });
